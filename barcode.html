@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador Dual de Códigos de Barras (Apilado y Compacto)</title>
+    <!-- Incluir Tailwind CSS para un diseño moderno y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Librerías para Descarga de Múltiples Archivos y Guardado de Blob (Necesario para saveAs) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <!-- jsPDF para exportación a PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <link rel="stylesheet" href="barcode_styles.css">
+    <!-- Iconos de Material Design para la navbar -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Incluir la librería JsBarcode para generar códigos de barras lineales -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <script>
+        (function() {
+            const SESSION_DURATION = 20 * 60 * 60 * 1000;
+            const user = localStorage.getItem('loggedInUser');
+            const loginTime = localStorage.getItem('loginTimestamp');
+            const now = Date.now();
+            if (!user || !loginTime || (now - parseInt(loginTime) > SESSION_DURATION)) {
+                localStorage.removeItem('loggedInUser');
+                localStorage.removeItem('loginTimestamp');
+                window.location.href = 'index.html';
+            }
+        })();
+    </script>
+    <link rel="icon" type="image/x-icon" href="ICONO.ico">
+    <style id="fenix-futuristic-theme">
+      :root {
+        --fx-cyan: #22d3ee;
+        --fx-violet: #a855f7;
+        --fx-pink: #f0abfc;
+      }
+      html { scroll-behavior: smooth; }
+      body {
+        font-family: 'Inter', ui-sans-serif, system-ui, sans-serif !important;
+        background-color: #05070d !important;
+        background-image:
+          radial-gradient(circle at 12% 18%, rgba(34,211,238,.22), transparent 42%),
+          radial-gradient(circle at 88% 78%, rgba(168,85,247,.24), transparent 45%),
+          linear-gradient(rgba(4,7,14,.88), rgba(8,5,18,.95)),
+          url('bg.png') !important;
+        background-size: cover, cover, cover, cover !important;
+        background-position: center !important;
+        background-attachment: fixed !important;
+        color: #e5e7eb !important;
+      }
+      /* Linea neon superior */
+      body::after {
+        content: '';
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        height: 3px;
+        z-index: 9999;
+        background: linear-gradient(90deg, transparent, var(--fx-cyan), var(--fx-violet), transparent);
+        box-shadow: 0 0 16px rgba(34,211,238,.9);
+      }
+      
+      header, nav {
+        background: linear-gradient(90deg, rgba(7,11,22,.94), rgba(20,9,36,.88)) !important;
+        border-bottom: 1px solid rgba(34,211,238,.35) !important;
+        box-shadow: 0 8px 32px rgba(0,0,0,.45), 0 0 24px rgba(34,211,238,.12) !important;
+        backdrop-filter: blur(16px) !important;
+      }
+      h1, h2, h3, .business-text, .creative-text {
+      color: #a5f3fc !important;
+      -webkit-text-fill-color: #a5f3fc !important;
+      text-shadow: 0 0 18px rgba(34,211,238,.45), 0 0 36px rgba(168,85,247,.25) !important;
+}
+      button, .btn-learn-more {
+        background: linear-gradient(135deg, #06b6d4, #7c3aed) !important;
+        color: #fff !important;
+        border: 1px solid rgba(255,255,255,.2) !important;
+        border-radius: 12px !important;
+        box-shadow: 0 10px 26px rgba(34,211,238,.28) !important;
+        font-weight: 700 !important;
+        transition: transform .22s ease, box-shadow .22s ease !important;
+      }
+      button:hover, .btn-learn-more:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 14px 34px rgba(168,85,247,.55) !important;
+      }
+      input, select, textarea {
+        background: rgba(255,255,255,.05) !important;
+        border: 1px solid rgba(34,211,238,.28) !important;
+        border-radius: 10px !important;
+        color: #f8fafc !important;
+      }
+      input:focus, select:focus, textarea:focus {
+        outline: none !important;
+        border-color: var(--fx-cyan) !important;
+        box-shadow: 0 0 0 3px rgba(34,211,238,.16), 0 0 22px rgba(34,211,238,.32) !important;
+      }
+      [class*="bg-gray-800"], [class*="bg-gray-900"], [class*="bg-black/"], .card {
+        background-color: rgba(9,13,24,.88) !important;
+        border: 1px solid rgba(148,163,184,.16) !important;
+        box-shadow: 0 18px 50px rgba(0,0,0,.5) !important;
+        backdrop-filter: blur(12px) !important;
+      }
+      .material-icons { text-shadow: 0 0 12px rgba(34,211,238,.6) !important; }
+      /* Navbar con más aire: links arriba, acciones separadas */
+      .fenix-nav {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        align-content: center !important;
+        gap: 10px 14px !important;
+        padding: 10px 16px !important;
+      }
+      .fenix-nav > div {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 8px !important;
+        min-width: 0;
+      }
+      .fenix-nav > div:first-child { flex: 1 1 620px; }
+      .fenix-nav > div:last-child { flex: 0 0 auto; margin-left: auto; gap: 12px !important; }
+      .fenix-nav a {
+        display: inline-flex !important;
+        align-items: center !important;
+        white-space: nowrap !important;
+        padding: 7px 11px !important;
+        border: 1px solid rgba(34,211,238,.24) !important;
+        border-bottom: 1px solid rgba(34,211,238,.24) !important;
+        border-radius: 11px !important;
+        background: rgba(7,12,23,.72) !important;
+        color: #e5e7eb !important;
+        font-size: 12px !important;
+        line-height: 1.35 !important;
+        letter-spacing: .01em;
+        text-decoration: none !important;
+        box-shadow: none !important;
+      }
+      .fenix-nav a:hover {
+        background: rgba(34,211,238,.12) !important;
+        border-color: rgba(34,211,238,.6) !important;
+        transform: none !important;
+        box-shadow: 0 6px 18px rgba(34,211,238,.15) !important;
+      }
+      .fenix-nav a.text-yellow-400 {
+        color: #fde047 !important;
+        border-color: rgba(250,204,21,.55) !important;
+        background: rgba(250,204,21,.10) !important;
+      }
+      .fenix-nav a.text-indigo-400 {
+        color: #c7d2fe !important;
+        border-color: rgba(129,140,248,.55) !important;
+        background: rgba(129,140,248,.10) !important;
+      }
+      .fenix-nav > div:first-child > button,
+      .fenix-nav > div:first-child > div > button {
+        background: rgba(9,14,25,.85) !important;
+        border: 1px solid rgba(148,163,184,.28) !important;
+        border-radius: 11px !important;
+        box-shadow: none !important;
+        color: #e5e7eb !important;
+        font-size: 11px !important;
+        line-height: 1.35 !important;
+        padding: 7px 10px !important;
+        transform: none !important;
+      }
+      .fenix-nav > div:first-child > button:hover,
+      .fenix-nav > div:first-child > div > button:hover {
+        background: rgba(34,211,238,.13) !important;
+        border-color: rgba(34,211,238,.55) !important;
+        box-shadow: 0 6px 18px rgba(34,211,238,.16) !important;
+        transform: none !important;
+      }
+      .fenix-nav > div:last-child > div { border-right: 0 !important; padding-right:0 !important; }
+      .fenix-nav > div:last-child > button { font-size: 10px !important; padding: 7px 10px !important; border-radius: 10px !important; }
+      @media (max-width: 960px) {
+        .fenix-nav > div:first-child { flex: 1 1 100%; }
+        .fenix-nav > div:last-child { flex: 1 1 100%; margin-left: 0; justify-content: flex-end; }
+      }
+      @media (max-width: 520px) {
+        .fenix-nav { padding: 8px 10px !important; gap: 8px !important; }
+        .fenix-nav a { font-size: 11px !important; padding: 6px 8px !important; }
+        .fenix-nav > div:first-child > button,
+        .fenix-nav > div:first-child > div > button { font-size: 10px !important; padding: 6px 8px !important; }
+      }
+
+      ::-webkit-scrollbar { width: 10px; height: 10px; }
+      ::-webkit-scrollbar-track { background: #070b14; }
+      ::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, var(--fx-cyan), var(--fx-violet));
+        border-radius: 10px;
+        border: 2px solid #070b14;
+      }
+      header, nav, .nav-link {
+      color: #e5e7eb !important;
+}
+
+.nav-link.active::after {
+      background-color: #22d3ee !important;
+      box-shadow: 0 0 10px rgba(34,211,238,.8) !important;
+}
+
+[class*="text-transparent"] {
+      -webkit-text-fill-color: #a5f3fc !important;
+}
+
+      /* Adaptacion a telefono */
+      @media (max-width: 640px) {
+        body { background-attachment: scroll !important; }
+        header { position: relative !important; }
+        main.hero-container { min-height: auto !important; padding-top: 96px !important; padding-bottom: 40px !important; }
+        input, select, textarea { font-size: 16px !important; }
+        #login-modal { align-items: flex-start !important; overflow-y: auto !important; padding: 12px !important; }
+        #login-modal > div { margin: auto 0 !important; padding: 20px !important; max-width: 100% !important; }
+        #login-modal h2 { font-size: 1.35rem !important; }
+        .lorem-text { font-size: .9rem !important; }
+      }
+
+      @keyframes fxPulse { 0%,100% { box-shadow: 0 0 10px rgba(34,211,238,.25); } 50% { box-shadow: 0 0 26px rgba(168,85,247,.5); } }
+      .animate-pulse-subtle { animation: fxPulse 2.2s ease-in-out infinite !important; }
+    </style>
+    <style id="fenix-style-v3">
+      /* Estilo FENIX - acabado elegante */
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background:
+          radial-gradient(circle at 12% 16%, rgba(34,211,238,.13), transparent 36%),
+          radial-gradient(circle at 88% 82%, rgba(168,85,247,.15), transparent 38%);
+      }
+      /* Tarjeta de login tipo cristal */
+      #login-modal > div {
+        background: linear-gradient(145deg, rgba(10,15,28,.97), rgba(20,10,34,.97)) !important;
+        border: 1px solid rgba(34,211,238,.35) !important;
+        box-shadow: 0 0 0 1px rgba(168,85,247,.14), 0 24px 70px rgba(0,0,0,.7), 0 0 42px rgba(34,211,238,.12) !important;
+        border-radius: 20px !important;
+      }
+      #modal-title {
+        color: #a5f3fc !important;
+        text-shadow: 0 0 18px rgba(34,211,238,.5) !important;
+        letter-spacing: .04em;
+      }
+      #login-modal label { color: #cbd5e1 !important; }
+      #login-modal input {
+        background: rgba(255,255,255,.05) !important;
+        border: 1px solid rgba(34,211,238,.3) !important;
+        color: #fff !important;
+        border-radius: 12px !important;
+        padding: 12px 14px !important;
+      }
+      #login-modal input::placeholder { color: #64748b !important; }
+      #login-modal input:focus {
+        border-color: #22d3ee !important;
+        box-shadow: 0 0 0 3px rgba(34,211,238,.18), 0 0 22px rgba(34,211,238,.25) !important;
+      }
+      /* Botones principales con degradado neon */
+      #submit-btn, .btn-learn-more, #login-btn-top, #mobile-login-btn-top {
+        background: linear-gradient(135deg, #06b6d4, #7c3aed) !important;
+        color: #fff !important;
+        border: 1px solid rgba(255,255,255,.22) !important;
+        box-shadow: 0 10px 28px rgba(34,211,238,.3) !important;
+        border-radius: 9999px !important;
+        font-weight: 800 !important;
+      }
+      #submit-btn:hover, .btn-learn-more:hover, #login-btn-top:hover, #mobile-login-btn-top:hover {
+        box-shadow: 0 14px 36px rgba(168,85,247,.5) !important;
+        filter: brightness(1.08) !important;
+      }
+      /* Titular principal */
+      .business-text {
+        text-shadow: 0 0 30px rgba(34,211,238,.35), 0 0 60px rgba(168,85,247,.2) !important;
+      }
+      /* Tablas y registros */
+      table thead th {
+        background: rgba(34,211,238,.07) !important;
+        color: #a5f3fc !important;
+        border-bottom: 1px solid rgba(34,211,238,.25) !important;
+        letter-spacing: .04em;
+      }
+      table tbody tr { transition: background .2s ease !important; }
+      table tbody tr:hover { background: rgba(168,85,247,.08) !important; }
+      /* Botones de iconos */
+      button:focus-visible, a:focus-visible, input:focus-visible {
+        outline: 2px solid rgba(34,211,238,.7) !important;
+        outline-offset: 2px !important;
+      }
+    </style>
+    <link rel="stylesheet" href="estilo_futurista.css">
+</head>
+
+<body class="min-h-screen flex flex-col items-center justify-start">
+    <!-- NAVBAR SUPERIOR HORIZONTAL -->
+    <nav id="main-navbar" class="fenix-nav w-full flex items-center justify-between px-3 sm:px-4 bg-black/80 backdrop-blur-md border-b border-cyan-500/25 sticky top-0 z-[100] shadow-lg mb-2">
+        <button id="mobile-menu-toggle" class="menu-movil-btn" aria-label="Abrir menú" aria-expanded="false" title="Abrir menú">
+            <span class="material-icons">menu</span>
+        </button>
+        <!-- Izquierda: Links principales y Botones -->
+        <div class="fenix-nav-links flex items-center gap-3">
+            <a href="index.html" class="whitespace-nowrap flex items-center text-white hover:text-yellow-400 font-bold transition-colors border-b-2 border-transparent hover:border-yellow-400 pb-1">Inicio</a>
+            <a href="Maquina.html" class="whitespace-nowrap flex items-center text-white hover:text-yellow-400 font-bold transition-colors border-b-2 border-transparent hover:border-yellow-400 pb-1 ml-1">Inventario Máquinas</a>
+            <a href="PUNTOS.html" class="whitespace-nowrap flex items-center text-white hover:text-yellow-400 font-bold transition-colors border-b-2 border-transparent hover:border-yellow-400 pb-1 ml-1">Puntos LAN</a>
+            <a href="barcode.html" class="whitespace-nowrap flex items-center text-indigo-400 font-bold border-b-2 border-indigo-400 pb-1 text-shadow ml-1 mr-2">Generador</a>
+
+            <!-- Divisor -->
+            <div class="hidden lg:block w-px h-6 bg-gray-700 mx-1"></div>
+
+            <!-- Botones de Acción -->
+            <button onclick="generateAndAddToList()" class="whitespace-nowrap flex items-center space-x-1 px-3 py-1.5 bg-blue-700 hover:bg-blue-600 text-white text-xs rounded-xl transition shadow-md font-bold">
+                <span class="material-icons text-sm">add_circle</span>
+                <span>Generar</span>
+            </button>
+            <button onclick="openRegistroModal()" class="whitespace-nowrap flex items-center space-x-1 px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-white text-xs rounded-xl transition shadow-md border border-gray-600 font-bold ml-1">
+                <span class="material-icons text-sm">list</span>
+                <span>Registro (<span id="ticket-count">0</span>)</span>
+            </button>
+            <button id="save-btn" onclick="saveGeneratedCodes()" class="whitespace-nowrap hidden items-center space-x-1 px-3 py-1.5 bg-yellow-600 hover:bg-yellow-500 text-white text-xs rounded-xl transition shadow-md font-bold ml-1">
+                <span class="material-icons text-sm">save</span>
+                <span>Guardar</span>
+            </button>
+            <button id="export-btn" onclick="exportAllTicketsAsPDF()" class="whitespace-nowrap flex items-center space-x-1 px-3 py-1.5 bg-green-700 hover:bg-green-600 text-white text-xs rounded-xl transition shadow-md font-bold ml-1">
+                <span class="material-icons text-sm">picture_as_pdf</span>
+                <span>PDF</span>
+            </button>
+        </div>
+
+        <!-- Derecha: Responsable y Salir -->
+        <div class="fenix-nav-actions flex items-center flex-shrink-0 gap-4 ml-4">
+            <div class="flex items-center text-yellow-500 font-extrabold uppercase tracking-widest text-[10px] border-r border-gray-700 pr-4 h-6 whitespace-nowrap">
+                <span id="responsible-display">Responsable</span>
+            </div>
+            <button onclick="logout()" class="whitespace-nowrap flex items-center text-gray-200 hover:text-red-500 transition-all font-bold text-[10px] uppercase tracking-wider group bg-red-600/10 px-2.5 py-1.5 rounded-lg border border-red-500/20 hover:border-red-500/50">
+                <span class="material-icons text-[14px] mr-1">logout</span>
+                <span>Salir</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Menú móvil limpio -->
+    <div id="mobile-menu" class="menu-movil-panel hidden">
+        <div id="menu-responsable" class="menu-movil-usuario">Responsable</div>
+        <div class="menu-movil-grupo">
+            <p class="menu-movil-titulo">Navegación</p>
+            <a href="index.html"><span class="material-icons text-sm">home</span> Inicio</a>
+            <a href="Maquina.html"><span class="material-icons text-sm">inventory_2</span> Inventario de Máquinas</a>
+            <a href="PUNTOS.html"><span class="material-icons text-sm">lan</span> Puntos LAN</a>
+            <a href="barcode.html" class="activo"><span class="material-icons text-sm">qr_code</span> Generador</a>
+        </div>
+        <div class="menu-movil-grupo">
+            <p class="menu-movil-titulo">Acciones</p>
+            <button onclick="generateAndAddToList(); cerrarMenuMovil()"><span class="material-icons text-sm">add_circle</span> Generar</button>
+            <button onclick="openRegistroModal(); cerrarMenuMovil()"><span class="material-icons text-sm">list</span> Registro</button>
+            <button data-accion="save-btn"><span class="material-icons text-sm">save</span> Guardar</button>
+            <button data-accion="export-btn"><span class="material-icons text-sm">picture_as_pdf</span> PDF</button>
+        </div>
+        <button class="menu-movil-salir" onclick="logout(); cerrarMenuMovil()"><span class="material-icons text-sm">logout</span> Salir</button>
+    </div>
+
+    <div class="w-full max-w-4xl container-card rounded-xl p-6 md:p-10">
+
+        <header class="text-center mb-4">
+            <h1 class="text-3xl font-extrabold text-gray-200 mb-2">
+                Generador Dual de Códigos de Barras
+            </h1>
+            <p class="text-gray-400 text-lg">
+                Genera activos de Máquina y Dispositivo en un único ticket.
+            </p>
+        </header>
+
+        <!-- Formulario de Entrada -->
+        <div class="input-form flex flex-col space-y-4 mb-4 gap-0">
+
+            <!-- 1. ENTRADA DE MÁQUINA (ALTURA REDUCIDA) -->
+            <div class="input-box-wrapper min-h-[130px] mb-4">
+                <div class="machine-glow anim-wrapper rounded-lg shadow-inner">
+
+                    <!-- El borde animado giratorio -->
+                    <div class="anim-border machine-border"></div>
+
+                    <!-- Contenido interior: CLAVE h-full Y justify-between -->
+                    <div class="anim-content h-full">
+                        <label for="machine-input" class="block text-sm font-semibold text-indigo-400 mb-2">
+                            Prefijo y Número de MÁQUINA
+                        </label>
+                        <div class="flex">
+                            <select id="machine-prefix"
+                                class="flex-shrink-0 appearance-none bg-gray-800 text-white p-3 rounded-l-lg border border-gray-600 border-r-0 focus:ring-indigo-400 focus:border-indigo-400 shadow-sm font-semibold cursor-pointer outline-none transition-colors hover:bg-gray-700">
+                                <option value="ZZG000">ACLAS (ZZG000)</option>
+                                <option value="Z7C">Máquina (Z7C)</option>
+                                <option value="Z7C7">Máquina inteligente(Z7C7)</option>
+                            </select>
+                            <input type="text" id="machine-input" placeholder="Ej: 1180"
+                                class="w-full p-3 rounded-r-lg border border-gray-600 border-l-gray-500 focus:ring-indigo-400 focus:border-indigo-400 shadow-sm uppercase outline-none bg-gray-900 text-white"
+                                maxlength="9" onkeydown="handleMachineInputKey(event)">
+                            <select id="machine-suffix"
+                                class="hidden flex-shrink-0 appearance-none bg-gray-800 text-white p-3 px-2 rounded-r-lg border border-gray-600 border-l-0 focus:ring-indigo-400 focus:border-indigo-400 shadow-sm font-bold cursor-pointer outline-none transition-colors hover:bg-gray-700 text-center min-w-[50px]">
+                                <option value="">-</option>
+                                <option value="-I">-I</option>
+                            </select>
+                        </div>
+                        <p id="machine-preview-text" class="mt-2 text-sm text-indigo-400 font-bold" aria-live="polite">
+                            Código Completo (Escaneado): ZZG000
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. ENTRADA DE DISPOSITIVO (ALTURA REDUCIDA) -->
+            <div class="input-box-wrapper min-h-[130px]">
+                <div class="device-glow anim-wrapper rounded-lg shadow-inner">
+
+                    <!-- El borde animado giratorio -->
+                    <div class="anim-border device-border"></div>
+
+                    <!-- Contenido interior: CLAVE h-full Y justify-between -->
+                    <div class="anim-content h-full">
+                        <label for="device-input" class="block text-sm font-semibold text-purple-400 mb-2">
+                            Prefijo y Número de DISPOSITIVO
+                        </label>
+                        <div class="flex">
+                            <select id="device-prefix"
+                                class="flex-shrink-0 appearance-none bg-gray-800 text-white p-3 rounded-l-lg border border-gray-600 border-r-0 focus:ring-purple-400 focus:border-purple-400 shadow-sm font-semibold cursor-pointer outline-none transition-colors hover:bg-gray-700">
+                                <option value="Z8A000">Dispositivo (Z8A000)</option>
+                                <option value="Z8A00">Dispositivo (Z8A00)</option>
+                                <option value="">Dispositivo Interno</option>
+                                <option value="DISPOSITIVO-">Genérico (DISP-)</option>
+                            </select>
+                            <input type="text" id="device-input" placeholder="Ej: 1289"
+                                class="w-full p-3 rounded-r-lg border border-gray-600 border-l-gray-500 focus:ring-purple-400 focus:border-purple-400 shadow-sm uppercase outline-none bg-gray-900 text-white"
+                                maxlength="9" onkeydown="handleDeviceInputKey(event)">
+                        </div>
+                        <p id="device-preview-text" class="mt-2 text-sm text-purple-400 font-bold" aria-live="polite">
+                            Código Completo (Escaneado): Z8A000
+                        </p>
+            <!-- BOTÓN GENERAR PRINCIPAL (Estilo Maquina.html) -->
+            <div class="mt-6">
+                <button onclick="generateAndAddToList()"
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-4 rounded-xl transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-blue-500/20 flex items-center justify-center gap-3 uppercase tracking-wider">
+                    <span class="material-icons text-2xl">add_circle</span>
+                    GENERAR CÓDIGO
+                </button>
+
+                <!-- Mensajes generales (DEBAJO DEL BOTÓN) -->
+                <p id="error-message"
+                    class="text-sm mt-4 hidden text-center p-3 rounded-lg border bg-red-900/40 text-red-100 border-red-500/50"
+                    role="alert" aria-live="assertive">
+                    <!-- Mensajes de error se insertarán aquí -->
+                </p>
+            </div>
+        </div>
+
+
+
+        <hr class="border-gray-700">
+
+
+
+        <!-- Contenedor para el Canvas Temporal de Renderizado (oculto) -->
+        <div id="temp-canvas-container"></div>
+
+    </div>
+
+    <!-- MODAL DE REGISTRO DE TICKETS -->
+    <div id="registro-modal"
+        class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
+        <div class="container-card w-full max-w-4xl max-h-[90vh] flex flex-col relative !max-w-4xl !p-8 md:!p-10">
+            <!-- Header del Modal Rediseñado -->
+            <div id="modal-header" class="mb-6 border-b border-gray-700 pb-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex flex-col">
+                        <h2 id="list-title" class="text-3xl font-extrabold text-white tracking-tight">
+                            Registro de Tickets
+                        </h2>
+                        <p class="text-sm text-gray-400 mt-1 font-medium italic">Total: <span id="ticket-count-modal" class="text-indigo-400 font-bold">0</span> boletos generados</p>
+                    </div>
+                    <button onclick="closeRegistroModal()"
+                        class="text-gray-400 hover:text-white transition-all bg-gray-800 p-2.5 rounded-xl shadow-inner hover:bg-red-600/20 hover:text-red-500 border border-transparent hover:border-red-500/30">
+                        <span class="material-icons">close</span>
+                    </button>
+                </div>
+                
+                <div class="flex flex-wrap items-center gap-4 w-full">
+                    <!-- Buscador -->
+                    <div class="relative flex-grow min-w-[280px]">
+                        <span class="material-icons absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">search</span>
+                        <input type="text" id="modal-search" placeholder="Filtrar por número de serial o ID..." 
+                            class="pl-12 pr-4 py-3 bg-gray-800 border border-gray-600 rounded-xl text-sm text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none w-full transition-all shadow-sm"
+                            oninput="filterTickets()">
+                    </div>
+                    
+                    <div class="flex items-center gap-3 w-full lg:w-auto">
+                        <!-- Botón Seleccionar Todo -->
+                        <button id="modal-select-all-btn" onclick="toggleSelectAllTickets()" 
+                            class="flex items-center justify-center space-x-2 px-4 py-2.5 bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-500/30 rounded-xl transition-all text-sm font-bold flex-grow sm:flex-grow-0">
+                            <span class="material-icons text-xl">check_box</span>
+                            <span>Seleccionar Todo</span>
+                        </button>
+                        
+                        <!-- Botón Descargar PDF (dentro del modal) -->
+                        <button onclick="exportAllTicketsAsPDF()" 
+                            class="flex items-center justify-center space-x-2 px-4 py-2.5 bg-green-600 hover:bg-green-500 text-white border border-green-400/50 rounded-xl transition-all text-sm font-bold shadow-lg shadow-green-900/20 flex-grow sm:flex-grow-0">
+                            <span class="material-icons text-xl">picture_as_pdf</span>
+                            <span>Descargar PDF</span>
+                        </button>
+                        
+                        <!-- Botón Borrar Todo -->
+                        <button onclick="clearAllTickets()" 
+                            class="flex items-center justify-center space-x-2 px-4 py-2.5 bg-red-900/40 hover:bg-red-600 text-red-500 hover:text-white border border-red-500/30 rounded-xl transition-all text-sm font-bold flex-grow sm:flex-grow-0">
+                            <span class="material-icons text-xl">delete_sweep</span>
+                            <span class="hidden sm:inline">Borrar Todo</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Área de Visualización/Lista de Códigos -->
+            <div id="generated-list-container" class="overflow-y-auto pr-2 custom-scrollbar flex-grow pb-4">
+                <!-- Los boletos generados se insertarán aquí -->
+            </div>
+        </div>
+    </div>
+
+    <div id="print-area" class="hidden"></div>
+
+    <script src="db.js"></script>
+    <script src="src/api.js"></script>
+    <script src="src/exportar.js"></script>
+    <script src="src/barcode.js"></script>
+    <script src="src/puntos.js"></script>
+    <script src="src/maquina.js"></script>
+    <script src="src/page_barcode.js"></script>
+    <script src="src/menu_movil.js"></script>
+</body>
+
+</html>

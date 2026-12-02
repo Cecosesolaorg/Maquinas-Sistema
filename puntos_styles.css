@@ -1,0 +1,619 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #e0e0e0;
+        }
+        /* Estilo base oscuro similar a la imagen */
+        .app-container {
+            min-height: 100vh;
+        }
+        /* La celda oscura del encabezado */
+        .header-bg {
+            background-color: #1f1f1f;
+        }
+        .card-bg {
+            background-color: #1f1f1f;
+        }
+        /* Clase para el menú desplegable oculto/visible */
+        .dropdown-menu {
+            transition: opacity 0.2s, transform 0.2s;
+            opacity: 0;
+            transform: translateY(-10px);
+            pointer-events: none;
+            z-index: 40; 
+        }
+        .dropdown-menu.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        /* Clase para el botón de Ubicación (verde) */
+        .location-button-active {
+             background-color: #4CAF50 !important; /* Verde sólido */
+             color: white !important;
+        }
+        /* Estilos específicos para los botones de banco inactivos */
+        .bank-filter-inactive {
+            background-color: #2D3748; /* Un gris oscuro para el fondo */
+            color: #A0AEC0; /* Gris claro para el texto */
+            font-weight: 500;
+        }
+        .bank-filter-active {
+            background-color: #3B82F6; 
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Estilos para el Modal de Confirmación */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.75);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 4rem;
+            z-index: 50;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        .modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background-color: #1f1f1f;
+            color: #e0e0e0;
+            width: 90%;
+            max-width: 400px;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            transform: translateY(-50px);
+            transition: transform 0.3s ease-out;
+        }
+        .modal-overlay.open .modal-content {
+            transform: translateY(0);
+        }
+        .bank-modal-button {
+            width: 100%;
+            padding: 8px 16px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background-color 0.2s, box-shadow 0.2s;
+            text-align: center;
+            background-color: #2D3748; 
+            color: #A0AEC0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            outline: none; 
+            border: 2px solid transparent; 
+        }
+
+        .bank-modal-button:hover:not(.bank-active) {
+            background-color: #4A5568;
+        }
+        
+        .bank-active {
+            background-color: #FBBF24 !important;
+            color: #000 !important;
+            border-color: #FFF !important;
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.4) !important;
+        }
+
+        .bank-keyboard-focus {
+            border-color: #FBBF24 !important;
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.5) !important;
+            outline: none !important;
+        }
+        
+        .location-item.keyboard-focus {
+            background-color: #004d40 !important;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .location-item.is-selected {
+            background-color: #38a169;
+            color: #1f1f1f;
+            font-weight: 700;
+        }
+        .location-item.is-selected .material-icons,
+        .location-item.is-selected .text-gray-400 {
+            color: #1f1f1f !important; 
+        }
+
+        /* ---------------------------------------------------- */
+        /* DISEÑO PREMIUM PARA EL FILTRO DE BANCOS (CÁPSULAS) */
+        /* ---------------------------------------------------- */
+        
+        .bank-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            background-color: rgba(31, 41, 55, 0.6);
+            color: #9CA3AF;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .bank-pill:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Colores Dinámicos (Hover y Activo) */
+        .bank-pill.active-Banesco, .bank-pill.hover-Banesco:hover { background-color: #16a34a; color: white; border-color: #22c55e; }
+        .bank-pill.active-Bancaribe, .bank-pill.hover-Bancaribe:hover { background-color: #000000; color: white; border-color: #444; }
+        .bank-pill.active-Provincial, .bank-pill.hover-Provincial:hover { background-color: #1e3a8a; color: white; border-color: #2563eb; }
+        .bank-pill.active-Mercantil, .bank-pill.hover-Mercantil:hover { background-color: #1e40af; color: white; border-color: #3b82f6; }
+        .bank-pill.active-Exterior, .bank-pill.hover-Exterior:hover { background-color: #dc2626; color: white; border-color: #ef4444; }
+        .bank-pill.active-Banplus, .bank-pill.hover-Banplus:hover { background-color: #7c3aed; color: white; border-color: #8b5cf6; }
+        .bank-pill.active-100pct_BANCO, .bank-pill.hover-100pct_BANCO:hover { background-color: #0d9488; color: white; border-color: #14b8a6; }
+
+        /* ---------------------------------------------------- */
+        /* DISEÑO DE TARJETAS DE ACTIVOS (MODAL INFO) V2       */
+        /* ---------------------------------------------------- */
+        
+        .asset-card {
+            background: rgba(45, 55, 72, 0.3);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 16px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            position: relative;
+            margin-bottom: 12px;
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.05);
+        }
+
+        .asset-card:hover {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.3);
+            transform: scale(1.01) translateX(5px);
+        }
+
+        .asset-card::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 20%;
+            width: 4px;
+            height: 60%;
+            border-radius: 0 4px 4px 0;
+            background: #3b82f6; 
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+
+        .asset-id-text {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            line-height: 1;
+        }
+
+        .asset-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .asset-location-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            color: #E2E8F0;
+            font-weight: 700;
+        }
+
+        .asset-label {
+            background: #1e293b;
+            color: #3b82f6;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            text-transform: uppercase;
+        }
+
+        .asset-date-col {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 2px;
+            padding-right: 4px;
+        }
+
+        .edit-icon {
+            opacity: 0.1;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fbbf24;
+            background: rgba(251, 191, 36, 0.05);
+        }
+
+        .asset-card:hover .edit-icon {
+            opacity: 1;
+        }
+
+        .edit-icon:hover {
+            background: rgba(251, 191, 36, 0.2);
+            transform: scale(1.1) rotate(-15deg);
+        }
+
+        .delete-icon {
+            opacity: 0.1;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ef4444; /* red-500 */
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .asset-card:hover .delete-icon {
+            opacity: 1;
+        }
+
+        .delete-icon:hover {
+            background: rgba(239, 68, 68, 0.2);
+            transform: scale(1.1) rotate(15deg);
+        }
+
+        #current-location-badge {
+            background-color: rgba(34, 197, 94, 0.1);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.4);
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        #current-location-badge:hover {
+            background-color: rgba(34, 197, 94, 0.2);
+            border-color: #4ade80;
+            transform: scale(1.05);
+        }
+
+        .asset-date-text {
+            font-size: 0.7rem;
+            color: #94A3B8;
+            font-weight: 500;
+        }
+
+        .asset-time-text {
+            font-size: 0.75rem;
+            color: #CBD5E1;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ============================================================ */
+        /* ✨ EFECTOS DE LUZ DE COLORES EN LOS BORDES DE LOS BOTONES   */
+        /* ============================================================ */
+
+        /* Animación de glow multicolor que rota los colores */
+        @keyframes glowPulseGreen {
+            0%, 100% { box-shadow: 0 0 6px 2px rgba(34, 197, 94, 0.7), 0 0 18px 4px rgba(34, 197, 94, 0.3); }
+            50%       { box-shadow: 0 0 14px 4px rgba(74, 222, 128, 1),   0 0 30px 8px rgba(16, 185, 129, 0.5); }
+        }
+        @keyframes glowPulseGray {
+            0%, 100% { box-shadow: 0 0 6px 2px rgba(107, 114, 128, 0.6), 0 0 14px 3px rgba(75, 85, 99, 0.3); }
+            50%       { box-shadow: 0 0 12px 4px rgba(156, 163, 175, 0.9), 0 0 24px 6px rgba(107, 114, 128, 0.5); }
+        }
+        @keyframes glowPulseBlue {
+            0%, 100% { box-shadow: 0 0 6px 2px rgba(59, 130, 246, 0.7), 0 0 16px 4px rgba(37, 99, 235, 0.3); }
+            50%       { box-shadow: 0 0 14px 4px rgba(96, 165, 250, 1),   0 0 28px 8px rgba(59, 130, 246, 0.5); }
+        }
+        @keyframes glowPulseRainbow {
+            0%   { box-shadow: 0 0 8px 3px rgba(239, 68, 68, 0.8),  0 0 20px 6px rgba(239, 68, 68, 0.3); }
+            25%  { box-shadow: 0 0 8px 3px rgba(234, 179, 8, 0.8),  0 0 20px 6px rgba(234, 179, 8, 0.3); }
+            50%  { box-shadow: 0 0 8px 3px rgba(34, 197, 94, 0.8),  0 0 20px 6px rgba(34, 197, 94, 0.3); }
+            75%  { box-shadow: 0 0 8px 3px rgba(59, 130, 246, 0.8), 0 0 20px 6px rgba(59, 130, 246, 0.3); }
+            100% { box-shadow: 0 0 8px 3px rgba(168, 85, 247, 0.8), 0 0 20px 6px rgba(168, 85, 247, 0.3); }
+        }
+        @keyframes glowPulseYellow {
+            0%, 100% { box-shadow: 0 0 6px 2px rgba(234, 179, 8, 0.7),  0 0 16px 4px rgba(161, 98, 7, 0.3); }
+            50%       { box-shadow: 0 0 14px 4px rgba(250, 204, 21, 1),   0 0 28px 8px rgba(234, 179, 8, 0.6); }
+        }
+
+        /* ============================================================ */
+        /* ⚡ RAYOS ELÉCTRICOS — CAMPO NÚMERO DE CAJA                  */
+        /* ============================================================ */
+
+        /* Animación de relámpago eléctrico: núcleo blanco + aura de colores + parpadeo */
+        @keyframes lightning-electric {
+            /* Estado base — púrpura eléctrico */
+            0% {
+                box-shadow:
+                    0 0 2px 1px rgba(255,255,255,0.95),
+                    0 0 6px 3px rgba(176, 38, 255, 1),
+                    0 0 16px 6px rgba(150, 0, 255, 0.85),
+                    0 0 35px 10px rgba(100, 0, 200, 0.5),
+                    0 0 60px 18px rgba(70, 0, 160, 0.25),
+                    inset 0 0 8px rgba(200, 80, 255, 0.25);
+                border-color: rgba(210, 100, 255, 1) !important;
+                opacity: 1;
+            }
+            /* Parpadeo rápido — apagón */
+            8% {
+                box-shadow:
+                    0 0 1px 1px rgba(255,255,255,0.3),
+                    0 0 3px 1px rgba(176, 38, 255, 0.3),
+                    0 0 8px 2px rgba(150, 0, 255, 0.2);
+                opacity: 0.55;
+            }
+            /* Destello azul cian */
+            9% {
+                box-shadow:
+                    0 0 4px 2px rgba(255,255,255,1),
+                    0 0 10px 5px rgba(0, 210, 255, 1),
+                    0 0 25px 8px rgba(0, 160, 255, 0.9),
+                    0 0 50px 15px rgba(0, 100, 220, 0.55),
+                    0 0 80px 25px rgba(0, 60, 180, 0.28),
+                    inset 0 0 10px rgba(0, 210, 255, 0.3);
+                border-color: rgba(0, 230, 255, 1) !important;
+                opacity: 1;
+            }
+            /* Parpadeo doble */
+            18% {
+                box-shadow:
+                    0 0 1px 1px rgba(255,255,255,0.2),
+                    0 0 4px 1px rgba(0, 210, 255, 0.3);
+                opacity: 0.4;
+            }
+            19% {
+                box-shadow:
+                    0 0 3px 2px rgba(255,255,255,0.9),
+                    0 0 8px 3px rgba(0, 210, 255, 0.9),
+                    0 0 20px 7px rgba(0, 160, 255, 0.7);
+                opacity: 1;
+            }
+            /* Estado estable — púrpura */
+            30% {
+                box-shadow:
+                    0 0 2px 1px rgba(255,255,255,0.9),
+                    0 0 7px 3px rgba(176, 38, 255, 0.95),
+                    0 0 18px 6px rgba(150, 0, 255, 0.8),
+                    0 0 38px 11px rgba(100, 0, 200, 0.45),
+                    0 0 65px 20px rgba(70, 0, 160, 0.22),
+                    inset 0 0 8px rgba(200, 80, 255, 0.2);
+                border-color: rgba(210, 100, 255, 1) !important;
+                opacity: 1;
+            }
+            /* Destello verde-cian */
+            42% {
+                box-shadow:
+                    0 0 1px 1px rgba(255,255,255,0.2),
+                    0 0 3px 1px rgba(0, 255, 180, 0.3);
+                opacity: 0.45;
+            }
+            43% {
+                box-shadow:
+                    0 0 4px 2px rgba(255,255,255,1),
+                    0 0 10px 4px rgba(0, 255, 180, 1),
+                    0 0 24px 8px rgba(0, 200, 150, 0.85),
+                    0 0 48px 14px rgba(0, 150, 100, 0.5),
+                    0 0 75px 22px rgba(0, 100, 70, 0.25),
+                    inset 0 0 10px rgba(0, 255, 180, 0.25);
+                border-color: rgba(0, 255, 200, 1) !important;
+                opacity: 1;
+            }
+            /* Vuelta al púrpura */
+            55% {
+                box-shadow:
+                    0 0 2px 1px rgba(255,255,255,0.9),
+                    0 0 6px 3px rgba(176, 38, 255, 0.95),
+                    0 0 16px 6px rgba(150, 0, 255, 0.8),
+                    0 0 36px 10px rgba(100, 0, 200, 0.45),
+                    inset 0 0 7px rgba(200, 80, 255, 0.2);
+                border-color: rgba(210, 100, 255, 1) !important;
+                opacity: 1;
+            }
+            /* Parpadeo triple súbito */
+            62% { opacity: 0.35; }
+            63% { opacity: 1; }
+            64% { opacity: 0.5; }
+            65% {
+                box-shadow:
+                    0 0 4px 2px rgba(255,255,255,1),
+                    0 0 10px 5px rgba(255, 80, 200, 1),
+                    0 0 24px 8px rgba(200, 30, 180, 0.9),
+                    0 0 50px 15px rgba(160, 0, 150, 0.55),
+                    0 0 80px 25px rgba(120, 0, 120, 0.27),
+                    inset 0 0 10px rgba(255, 80, 200, 0.28);
+                border-color: rgba(255, 100, 220, 1) !important;
+                opacity: 1;
+            }
+            /* Estable — rosado/magenta */
+            78% {
+                box-shadow:
+                    0 0 2px 1px rgba(255,255,255,0.9),
+                    0 0 6px 3px rgba(255, 80, 200, 0.9),
+                    0 0 16px 5px rgba(200, 30, 180, 0.75),
+                    0 0 34px 9px rgba(160, 0, 150, 0.4);
+                border-color: rgba(255, 100, 220, 1) !important;
+                opacity: 1;
+            }
+            /* Apagón final antes de ciclar */
+            92% {
+                box-shadow:
+                    0 0 1px 1px rgba(255,255,255,0.2),
+                    0 0 3px 1px rgba(176, 38, 255, 0.3);
+                opacity: 0.4;
+            }
+            100% {
+                box-shadow:
+                    0 0 2px 1px rgba(255,255,255,0.95),
+                    0 0 6px 3px rgba(176, 38, 255, 1),
+                    0 0 16px 6px rgba(150, 0, 255, 0.85),
+                    0 0 35px 10px rgba(100, 0, 200, 0.5),
+                    0 0 60px 18px rgba(70, 0, 160, 0.25),
+                    inset 0 0 8px rgba(200, 80, 255, 0.25);
+                border-color: rgba(210, 100, 255, 1) !important;
+                opacity: 1;
+            }
+        }
+
+        /* Campo "Ingrese el número de caja" — ⚡ Rayos eléctricos */
+        #caja-number-input {
+            animation: lightning-electric 4s linear infinite;
+            border: 2px solid rgba(176, 38, 255, 1) !important;
+            outline: none;
+            border-radius: 8px;
+            transition: transform 0.15s;
+        }
+        #caja-number-input:focus {
+            animation: lightning-electric 1.8s linear infinite;
+            transform: scale(1.01);
+        }
+
+        /* Botón "Confirmar y Guardar" — glow verde */
+        #confirm-caja-button {
+            animation: glowPulseGreen 2s ease-in-out infinite;
+            border: 2px solid rgba(34, 197, 94, 0.6) !important;
+            transition: transform 0.15s, filter 0.15s;
+        }
+        #confirm-caja-button:hover {
+            filter: brightness(1.15);
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        /* Botón "Cancelar" (modal caja) — glow gris plateado */
+        #cancel-caja-modal-button {
+            animation: glowPulseGray 2.5s ease-in-out infinite;
+            border: 2px solid rgba(107, 114, 128, 0.5) !important;
+            transition: transform 0.15s, filter 0.15s;
+        }
+        #cancel-caja-modal-button:hover {
+            filter: brightness(1.15);
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        /* Toggle de Cargador (Verde/Rojo) — glow multicolor arco iris */
+        #cargador-toggle-btn {
+            animation: glowPulseGreen 1.8s ease-in-out infinite;
+            border: 2px solid rgba(34, 197, 94, 0.7) !important;
+            transition: transform 0.15s;
+        }
+        #cargador-toggle-btn.no-cargador {
+            animation: glowPulseRainbow 3s linear infinite;
+            border-color: rgba(239, 68, 68, 0.7) !important;
+        }
+        #cargador-toggle-btn:hover { transform: translateY(-2px) scale(1.01); }
+
+        /* Toggle de Cargador del modal de edición */
+        #edit-cargador-toggle-btn {
+            animation: glowPulseGreen 1.8s ease-in-out infinite;
+            border: 2px solid rgba(34, 197, 94, 0.7) !important;
+            transition: transform 0.15s;
+        }
+        #edit-cargador-toggle-btn.no-cargador {
+            animation: glowPulseRainbow 3s linear infinite;
+            border-color: rgba(239, 68, 68, 0.7) !important;
+        }
+        #edit-cargador-toggle-btn:hover { transform: translateY(-2px) scale(1.01); }
+
+        /* Botón "Cancelar" modal Banco */
+        #cancel-modal-button {
+            animation: glowPulseGray 2.5s ease-in-out infinite;
+            border: 2px solid rgba(107, 114, 128, 0.5) !important;
+            transition: transform 0.15s;
+        }
+        #cancel-modal-button:hover { transform: translateY(-2px) scale(1.02); }
+
+        /* Botón "Agregar Banco Faltante" */
+        #add-bank-button {
+            animation: glowPulseGreen 2s ease-in-out infinite;
+            border: 2px solid rgba(34, 197, 94, 0.6) !important;
+            transition: transform 0.15s;
+        }
+        #add-bank-button:hover { transform: translateY(-2px) scale(1.02); }
+
+        /* Botón "Cancelar" modal agregar banco */
+        #cancel-add-bank-button {
+            animation: glowPulseGray 2.5s ease-in-out infinite;
+            border: 2px solid rgba(107, 114, 128, 0.5) !important;
+            transition: transform 0.15s;
+        }
+        #cancel-add-bank-button:hover { transform: translateY(-2px) scale(1.02); }
+
+        /* Botón "Añadir y Seleccionar" */
+        #confirm-add-bank-button {
+            animation: glowPulseBlue 2s ease-in-out infinite;
+            border: 2px solid rgba(59, 130, 246, 0.6) !important;
+            transition: transform 0.15s;
+        }
+        #confirm-add-bank-button:hover { transform: translateY(-2px) scale(1.02); }
+
+        /* Botón "Guardar Asignación" principal */
+        #save-button {
+            animation: glowPulseBlue 2s ease-in-out infinite;
+            border: 2px solid rgba(59, 130, 246, 0.7) !important;
+            transition: transform 0.15s;
+        }
+        #save-button:hover { transform: translateY(-2px) scale(1.01); }
+
+        /* Botón "Cerrar" modal info */
+        #close-info-modal-button {
+            animation: glowPulseGray 2.5s ease-in-out infinite;
+            border: 2px solid rgba(107, 114, 128, 0.5) !important;
+            transition: transform 0.15s;
+        }
+        #close-info-modal-button:hover { transform: translateY(-2px) scale(1.02); }
+
+        /* Botones modal edición */
+        #cancel-edit-btn {
+            animation: glowPulseGray 2.5s ease-in-out infinite;
+            border: 2px solid rgba(107, 114, 128, 0.5) !important;
+            transition: transform 0.15s;
+        }
+        #cancel-edit-btn:hover { transform: translateY(-2px) scale(1.02); }
+
+        #save-edit-btn {
+            animation: glowPulseYellow 2s ease-in-out infinite;
+            border: 2px solid rgba(234, 179, 8, 0.6) !important;
+            transition: transform 0.15s;
+        }
+        #save-edit-btn:hover { transform: translateY(-2px) scale(1.02); }
+
+        /* Los botones de banco en el modal — glow arco iris suave al hacer hover */
+        .bank-modal-button {
+            transition: background-color 0.2s, box-shadow 0.2s, border-color 0.2s, transform 0.15s;
+        }
+        .bank-modal-button:hover:not(.bank-active) {
+            background-color: #4A5568;
+            box-shadow: 0 0 10px 2px rgba(251, 191, 36, 0.4), 0 0 20px 5px rgba(251, 191, 36, 0.15);
+            border-color: rgba(251, 191, 36, 0.6) !important;
+            transform: translateY(-1px);
+        }
+        .bank-active {
+            animation: glowPulseYellow 1.8s ease-in-out infinite;
+        }

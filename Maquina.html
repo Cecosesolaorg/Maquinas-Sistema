@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INVENTARIO</title>
+    <!-- Tailwind CSS CDN para un estilo moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- SheetJS local para exportar a Excel sin depender de internet -->
+    <script src="xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        (function () {
+            const SESSION_DURATION = 20 * 60 * 60 * 1000;
+            const user = localStorage.getItem('loggedInUser');
+            const loginTime = localStorage.getItem('loginTimestamp');
+            const now = Date.now();
+            if (!user || !loginTime || (now - parseInt(loginTime) > SESSION_DURATION)) {
+                localStorage.removeItem('loggedInUser');
+                localStorage.removeItem('loginTimestamp');
+                window.location.href = 'index.html';
+            }
+        })();
+        // Cerrar Sesión
+        function logout() {
+            if (confirm('¿Estás seguro de que deseas cerrar la sesión?')) {
+                localStorage.removeItem('loggedInUser');
+                localStorage.removeItem('loginTimestamp');
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+    <link rel="icon" type="image/x-icon" href="ICONO.ico">
+    <style id="fenix-futuristic-theme">
+      :root {
+        --fx-cyan: #22d3ee;
+        --fx-violet: #a855f7;
+        --fx-pink: #f0abfc;
+      }
+      html { scroll-behavior: smooth; }
+      body {
+        font-family: 'Inter', ui-sans-serif, system-ui, sans-serif !important;
+        background-color: #05070d !important;
+        background-image:
+          radial-gradient(circle at 12% 18%, rgba(34,211,238,.22), transparent 42%),
+          radial-gradient(circle at 88% 78%, rgba(168,85,247,.24), transparent 45%),
+          linear-gradient(rgba(4,7,14,.88), rgba(8,5,18,.95)),
+          url('bg.png') !important;
+        background-size: cover, cover, cover, cover !important;
+        background-position: center !important;
+        background-attachment: fixed !important;
+        color: #e5e7eb !important;
+      }
+      /* Linea neon superior */
+      body::after {
+        content: '';
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        height: 3px;
+        z-index: 9999;
+        background: linear-gradient(90deg, transparent, var(--fx-cyan), var(--fx-violet), transparent);
+        box-shadow: 0 0 16px rgba(34,211,238,.9);
+      }
+      
+      header, nav {
+        background: linear-gradient(90deg, rgba(7,11,22,.94), rgba(20,9,36,.88)) !important;
+        border-bottom: 1px solid rgba(34,211,238,.35) !important;
+        box-shadow: 0 8px 32px rgba(0,0,0,.45), 0 0 24px rgba(34,211,238,.12) !important;
+        backdrop-filter: blur(16px) !important;
+      }
+      h1, h2, h3, .business-text, .creative-text {
+      color: #a5f3fc !important;
+      -webkit-text-fill-color: #a5f3fc !important;
+      text-shadow: 0 0 18px rgba(34,211,238,.45), 0 0 36px rgba(168,85,247,.25) !important;
+}
+      button, .btn-learn-more {
+        background: linear-gradient(135deg, #06b6d4, #7c3aed) !important;
+        color: #fff !important;
+        border: 1px solid rgba(255,255,255,.2) !important;
+        border-radius: 12px !important;
+        box-shadow: 0 10px 26px rgba(34,211,238,.28) !important;
+        font-weight: 700 !important;
+        transition: transform .22s ease, box-shadow .22s ease !important;
+      }
+      button:hover, .btn-learn-more:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 14px 34px rgba(168,85,247,.55) !important;
+      }
+      input, select, textarea {
+        background: rgba(255,255,255,.05) !important;
+        border: 1px solid rgba(34,211,238,.28) !important;
+        border-radius: 10px !important;
+        color: #f8fafc !important;
+      }
+      input:focus, select:focus, textarea:focus {
+        outline: none !important;
+        border-color: var(--fx-cyan) !important;
+        box-shadow: 0 0 0 3px rgba(34,211,238,.16), 0 0 22px rgba(34,211,238,.32) !important;
+      }
+      [class*="bg-gray-800"], [class*="bg-gray-900"], [class*="bg-black/"], .card {
+        background-color: rgba(9,13,24,.88) !important;
+        border: 1px solid rgba(148,163,184,.16) !important;
+        box-shadow: 0 18px 50px rgba(0,0,0,.5) !important;
+        backdrop-filter: blur(12px) !important;
+      }
+      .material-icons { text-shadow: 0 0 12px rgba(34,211,238,.6) !important; }
+      /* Navbar con más aire: links arriba, acciones separadas */
+      .fenix-nav {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        align-content: center !important;
+        gap: 10px 14px !important;
+        padding: 10px 16px !important;
+      }
+      .fenix-nav > div {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 8px !important;
+        min-width: 0;
+      }
+      .fenix-nav > div:first-child { flex: 1 1 620px; }
+      .fenix-nav > div:last-child { flex: 0 0 auto; margin-left: auto; gap: 12px !important; }
+      .fenix-nav a {
+        display: inline-flex !important;
+        align-items: center !important;
+        white-space: nowrap !important;
+        padding: 7px 11px !important;
+        border: 1px solid rgba(34,211,238,.24) !important;
+        border-bottom: 1px solid rgba(34,211,238,.24) !important;
+        border-radius: 11px !important;
+        background: rgba(7,12,23,.72) !important;
+        color: #e5e7eb !important;
+        font-size: 12px !important;
+        line-height: 1.35 !important;
+        letter-spacing: .01em;
+        text-decoration: none !important;
+        box-shadow: none !important;
+      }
+      .fenix-nav a:hover {
+        background: rgba(34,211,238,.12) !important;
+        border-color: rgba(34,211,238,.6) !important;
+        transform: none !important;
+        box-shadow: 0 6px 18px rgba(34,211,238,.15) !important;
+      }
+      .fenix-nav a.text-yellow-400 {
+        color: #fde047 !important;
+        border-color: rgba(250,204,21,.55) !important;
+        background: rgba(250,204,21,.10) !important;
+      }
+      .fenix-nav a.text-indigo-400 {
+        color: #c7d2fe !important;
+        border-color: rgba(129,140,248,.55) !important;
+        background: rgba(129,140,248,.10) !important;
+      }
+      .fenix-nav > div:first-child > button,
+      .fenix-nav > div:first-child > div > button {
+        background: rgba(9,14,25,.85) !important;
+        border: 1px solid rgba(148,163,184,.28) !important;
+        border-radius: 11px !important;
+        box-shadow: none !important;
+        color: #e5e7eb !important;
+        font-size: 11px !important;
+        line-height: 1.35 !important;
+        padding: 7px 10px !important;
+        transform: none !important;
+      }
+      .fenix-nav > div:first-child > button:hover,
+      .fenix-nav > div:first-child > div > button:hover {
+        background: rgba(34,211,238,.13) !important;
+        border-color: rgba(34,211,238,.55) !important;
+        box-shadow: 0 6px 18px rgba(34,211,238,.16) !important;
+        transform: none !important;
+      }
+      .fenix-nav > div:last-child > div { border-right: 0 !important; padding-right: 0 !important; }
+      .fenix-nav > div:last-child > button { font-size: 10px !important; padding: 7px 10px !important; border-radius: 10px !important; }
+      @media (max-width: 960px) {
+        .fenix-nav > div:first-child { flex: 1 1 100%; }
+        .fenix-nav > div:last-child { flex: 1 1 100%; margin-left: 0; justify-content: flex-end; }
+      }
+      @media (max-width: 520px) {
+        .fenix-nav { padding: 8px 10px !important; gap: 8px !important; }
+        .fenix-nav a { font-size: 11px !important; padding: 6px 8px !important; }
+        .fenix-nav > div:first-child > button,
+        .fenix-nav > div:first-child > div > button { font-size: 10px !important; padding: 6px 8px !important; }
+      }
+
+      ::-webkit-scrollbar { width: 10px; height: 10px; }
+      ::-webkit-scrollbar-track { background: #070b14; }
+      ::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, var(--fx-cyan), var(--fx-violet));
+        border-radius: 10px;
+        border: 2px solid #070b14;
+      }
+      header, nav, .nav-link {
+      color: #e5e7eb !important;
+}
+
+.nav-link.active::after {
+      background-color: #22d3ee !important;
+      box-shadow: 0 0 10px rgba(34,211,238,.8) !important;
+}
+
+[class*="text-transparent"] {
+      -webkit-text-fill-color: #a5f3fc !important;
+}
+
+      /* Adaptacion a telefono */
+      @media (max-width: 640px) {
+        body { background-attachment: scroll !important; }
+        header { position: relative !important; }
+        main.hero-container { min-height: auto !important; padding-top: 96px !important; padding-bottom: 40px !important; }
+        input, select, textarea { font-size: 16px !important; }
+        #login-modal { align-items: flex-start !important; overflow-y: auto !important; padding: 12px !important; }
+        #login-modal > div { margin: auto 0 !important; padding: 20px !important; max-width: 100% !important; }
+        #login-modal h2 { font-size: 1.35rem !important; }
+        .lorem-text { font-size: .9rem !important; }
+      }
+
+      @keyframes fxPulse { 0%,100% { box-shadow: 0 0 10px rgba(34,211,238,.25); } 50% { box-shadow: 0 0 26px rgba(168,85,247,.5); } }
+      .animate-pulse-subtle { animation: fxPulse 2.2s ease-in-out infinite !important; }
+    </style>
+    <style id="fenix-style-v3">
+      /* Estilo FENIX - acabado elegante */
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background:
+          radial-gradient(circle at 12% 16%, rgba(34,211,238,.13), transparent 36%),
+          radial-gradient(circle at 88% 82%, rgba(168,85,247,.15), transparent 38%);
+      }
+      /* Tarjeta de login tipo cristal */
+      #login-modal > div {
+        background: linear-gradient(145deg, rgba(10,15,28,.97), rgba(20,10,34,.97)) !important;
+        border: 1px solid rgba(34,211,238,.35) !important;
+        box-shadow: 0 0 0 1px rgba(168,85,247,.14), 0 24px 70px rgba(0,0,0,.7), 0 0 42px rgba(34,211,238,.12) !important;
+        border-radius: 20px !important;
+      }
+      #modal-title {
+        color: #a5f3fc !important;
+        text-shadow: 0 0 18px rgba(34,211,238,.5) !important;
+        letter-spacing: .04em;
+      }
+      #login-modal label { color: #cbd5e1 !important; }
+      #login-modal input {
+        background: rgba(255,255,255,.05) !important;
+        border: 1px solid rgba(34,211,238,.3) !important;
+        color: #fff !important;
+        border-radius: 12px !important;
+        padding: 12px 14px !important;
+      }
+      #login-modal input::placeholder { color: #64748b !important; }
+      #login-modal input:focus {
+        border-color: #22d3ee !important;
+        box-shadow: 0 0 0 3px rgba(34,211,238,.18), 0 0 22px rgba(34,211,238,.25) !important;
+      }
+      /* Botones principales con degradado neon */
+      #submit-btn, .btn-learn-more, #login-btn-top, #mobile-login-btn-top {
+        background: linear-gradient(135deg, #06b6d4, #7c3aed) !important;
+        color: #fff !important;
+        border: 1px solid rgba(255,255,255,.22) !important;
+        box-shadow: 0 10px 28px rgba(34,211,238,.3) !important;
+        border-radius: 9999px !important;
+        font-weight: 800 !important;
+      }
+      #submit-btn:hover, .btn-learn-more:hover, #login-btn-top:hover, #mobile-login-btn-top:hover {
+        box-shadow: 0 14px 36px rgba(168,85,247,.5) !important;
+        filter: brightness(1.08) !important;
+      }
+      /* Titular principal */
+      .business-text {
+        text-shadow: 0 0 30px rgba(34,211,238,.35), 0 0 60px rgba(168,85,247,.2) !important;
+      }
+      /* Tablas y registros */
+      table thead th {
+        background: rgba(34,211,238,.07) !important;
+        color: #a5f3fc !important;
+        border-bottom: 1px solid rgba(34,211,238,.25) !important;
+        letter-spacing: .04em;
+      }
+      table tbody tr { transition: background .2s ease !important; }
+      table tbody tr:hover { background: rgba(168,85,247,.08) !important; }
+      /* Botones de iconos */
+      button:focus-visible, a:focus-visible, input:focus-visible {
+        outline: 2px solid rgba(34,211,238,.7) !important;
+        outline-offset: 2px !important;
+      }
+    </style>
+    <link rel="stylesheet" href="estilo_futurista.css">
+</head>
+
+<body class="bg-black bg-[url('bg.png')] bg-cover bg-center bg-fixed min-h-screen text-gray-200">
+    <!-- Contenedor de Notificaciones (para mensajes de info/success) -->
+    <div id="notification-container"></div>
+
+    <!-- NAVBAR SUPERIOR HORIZONTAL -->
+    <nav class="fenix-nav w-full flex items-center justify-between px-3 sm:px-4 bg-black/80 backdrop-blur-md border-b border-cyan-500/25 sticky top-0 z-[100] shadow-lg">
+        <button id="mobile-menu-toggle" class="menu-movil-btn" aria-label="Abrir menú" aria-expanded="false" title="Abrir menú">
+            <span class="material-icons">menu</span>
+        </button>
+        <!-- Izquierda: Links principales y Botones -->
+        <div class="fenix-nav-links flex items-center gap-3">
+            <a href="index.html"
+                class="whitespace-nowrap flex items-center text-white hover:text-yellow-400 font-bold transition-colors border-b-2 border-transparent hover:border-yellow-400 pb-1">Inicio</a>
+            <a href="Maquina.html"
+                class="whitespace-nowrap flex items-center text-yellow-400 font-bold border-b-2 border-yellow-400 pb-1 text-shadow ml-1">Inventario
+                Máquinas</a>
+            <a href="PUNTOS.html"
+                class="whitespace-nowrap flex items-center text-white hover:text-yellow-400 font-bold transition-colors border-b-2 border-transparent hover:border-yellow-400 pb-1 ml-1">Puntos
+                LAN</a>
+            <a href="barcode.html"
+                class="whitespace-nowrap flex items-center text-indigo-400 hover:text-indigo-300 font-bold transition-colors border-b-2 border-transparent hover:border-indigo-400 pb-1 ml-1 mr-2">Generador</a>
+
+            <!-- Divisor -->
+            <div class="hidden lg:block w-px h-6 bg-gray-700 mx-1"></div>
+
+            <button id="registro-inventario-btn"
+                class="whitespace-nowrap flex items-center space-x-1 px-3 py-1.5 bg-blue-700 hover:bg-blue-600 text-white text-xs rounded-xl transition shadow-md font-bold">
+                <span class="material-icons text-sm">inventory</span>
+                <span>Registro</span>
+                <span id="registro-count-badge"
+                    class="ml-1.5 bg-white text-blue-700 px-1.5 py-0.5 rounded-full text-[10px] font-black min-w-[18px] text-center shadow-sm">0</span>
+            </button>
+            <button id="open-add-db-modal-btn"
+                class="whitespace-nowrap flex items-center space-x-1 px-3 py-1.5 bg-indigo-700 hover:bg-indigo-600 text-white text-xs rounded-xl transition shadow-md font-bold ml-1">
+                <span class="material-icons text-sm">storage</span>
+                <span>Añadir BD</span>
+            </button>
+            <button id="export-btn"
+                class="whitespace-nowrap flex items-center space-x-1 px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white text-xs rounded-xl transition shadow-md font-bold ml-1">
+                <span class="material-icons text-sm">picture_as_pdf</span>
+                <span>Exportar PDF</span>
+            </button>
+            <!-- Espaciador -->
+            <div class="w-2"></div>
+
+            <!-- CONTENEDOR RELATIVO PARA EL BOTÓN DE ESPACIOS -->
+            <div class="relative z-[110] min-w-[130px] ml-1">
+                <button id="header-space-btn"
+                    class="text-xs px-3 py-1.5 rounded-xl shadow-md flex items-center border justify-between w-full transition-all text-white focus:outline-none bg-gray-900 border-gray-700 hover:bg-gray-800 font-bold">
+                    <div class="flex items-center">
+                        <span id="space-icon" class="material-icons text-sm"></span>
+                        <span id="header-space-display" class="ml-2"></span>
+                    </div>
+                </button>
+                <div id="space-dropdown-menu"
+                    class="hidden bg-gray-800 rounded-lg shadow-xl border border-gray-600 absolute top-full left-0 z-[120] min-w-full w-max min-w-[220px] mt-1 overflow-hidden origin-top">
+                    <ul id="space-options-list" class="py-2 text-sm text-gray-200 whitespace-nowrap"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Derecha: Responsable y Salir -->
+        <div class="fenix-nav-actions flex items-center flex-shrink-0 gap-4 ml-4">
+            <div
+                class="flex items-center text-yellow-500 font-extrabold uppercase tracking-widest text-[10px] border-r border-gray-700 pr-4 h-6 whitespace-nowrap">
+                <span id="responsible-display">Responsable</span>
+            </div>
+            <!-- Indicador de Sincronización -->
+            <div id="sync-status-indicator"
+                class="flex items-center gap-1.5 px-2 py-1 bg-green-500/10 text-green-400 text-[9px] font-black uppercase rounded border border-green-500/20 shadow-sm animate-pulse-subtle">
+                <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
+                SINCRONIZADO
+            </div>
+            <button onclick="logout()"
+                class="whitespace-nowrap flex items-center text-gray-200 hover:text-red-500 transition-all font-bold text-[10px] uppercase tracking-wider group bg-red-600/10 px-2.5 py-1.5 rounded-lg border border-red-500/20 hover:border-red-500/50">
+                <span class="material-icons text-[14px] mr-1">logout</span>
+                <span>Salir</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Menú móvil limpio -->
+    <div id="mobile-menu" class="menu-movil-panel hidden">
+        <div id="menu-responsable" class="menu-movil-usuario">Responsable</div>
+        <div class="menu-movil-grupo">
+            <p class="menu-movil-titulo">Navegación</p>
+            <a href="index.html"><span class="material-icons text-sm">home</span> Inicio</a>
+            <a href="Maquina.html" class="activo"><span class="material-icons text-sm">inventory_2</span> Inventario de Máquinas</a>
+            <a href="PUNTOS.html"><span class="material-icons text-sm">lan</span> Puntos LAN</a>
+            <a href="barcode.html"><span class="material-icons text-sm">qr_code</span> Generador</a>
+        </div>
+        <div class="menu-movil-grupo">
+            <p class="menu-movil-titulo">Acciones</p>
+            <button data-accion="registro-inventario-btn"><span class="material-icons text-sm">inventory</span> Registro</button>
+            <button data-accion="open-add-db-modal-btn"><span class="material-icons text-sm">storage</span> Añadir BD</button>
+            <button data-accion="export-btn"><span class="material-icons text-sm">picture_as_pdf</span> Exportar PDF</button>
+            <button data-accion="finish-inventory-btn"><span class="material-icons text-sm">task_alt</span> Finalizar inventario</button>
+        </div>
+        <button class="menu-movil-salir" onclick="logout(); cerrarMenuMovil()"><span class="material-icons text-sm">logout</span> Salir</button>
+    </div>
+
+    <!-- Encabezado Secundario (Título Centrado) -->
+    <div class="w-full text-center mt-3 mb-2">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white uppercase tracking-wider drop-shadow-md">
+            Inventario de Máquinas
+        </h1>
+    </div>
+
+    <!-- Botón principal visible: finaliza y deja los contadores en 0 -->
+    <div class="w-full max-w-4xl mx-auto px-4 sm:px-6 -mt-1 mb-4 flex justify-end">
+        <button id="finish-inventory-btn"
+            class="finish-inventory-ref flex items-center gap-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm rounded-xl shadow-lg shadow-emerald-600/30 transition"
+            title="Descarga el Excel, guarda el respaldo y deja el inventario en 0">
+            <span class="material-icons text-[20px]">task_alt</span>
+            Finalizar inventario
+        </button>
+    </div>
+
+    <!-- Contenedor principal de la aplicación -->
+    <div class="container-card space-y-6">
+
+        <!-- Sección para Añadir Nuevo Artículo -->
+        <div id="scan-section"
+            class="bg-gray-900 bg-opacity-80 p-6 sm:p-8 rounded-lg border border-gray-800 backdrop-blur-sm shadow-2xl transition-all duration-300">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
+                <!-- Título a la Izquierda -->
+                <h2 class="text-xl sm:text-2xl font-extrabold text-white drop-shadow-md">Añadir Nuevo Artículo</h2>
+
+                <!-- Contenedor Derecho: Badge y Toggle -->
+                <div class="flex items-center gap-4">
+                    <!-- Badge de Espacio Actual -->
+                    <div id="current-space-badge"
+                        class="flex items-center space-x-1.5 px-4 py-1.5 rounded-xl text-xs font-black border transition-all shadow-md">
+                        <!-- Se llena via JS -->
+                    </div>
+
+                    <!-- NUEVO: Toggle Switch de Estado Estilizado (A la derecha de PASTELES) -->
+                    <div
+                        class="status-toggle-container flex items-center gap-3 bg-gray-900/80 px-4 py-1.5 rounded-2xl border border-blue-900/30 shadow-inner">
+                        <div id="status-label-left"
+                            class="flex flex-col text-[8px] font-black leading-tight text-green-600 uppercase tracking-tighter text-left">
+                            <span>EN</span>
+                            <span>LÍNEA</span>
+                        </div>
+                        <label class="switch scale-90">
+                            <input type="checkbox" id="status-toggle">
+                            <span class="slider"></span>
+                        </label>
+                        <span id="status-label-right"
+                            class="font-black text-[9px] text-gray-500 uppercase tracking-tight">CHEQUEAR</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+
+                <!-- Campo Máquina / Serial (Avance Automático con Enter/Escaneo) -->
+                <div>
+                    <label for="maquina-serial" class="block text-sm font-medium text-gray-300">Máquina / Serial (Código
+                        de Barras/QR)</label>
+                    <div class="mt-1">
+                        <!-- ID para foco 1 -->
+                        <input type="text" id="maquina-serial" placeholder="Número de serie o código de barras"
+                            class="w-full p-2 rounded-md bg-gray-800 border-gray-700 text-white placeholder-gray-500 shadow-sm focus:border-yellow-500 focus:ring focus:ring-yellow-500 focus:ring-opacity-50">
+                    </div>
+                </div>
+
+                <!-- CAMPO DE VERIFICACIÓN (ANTES DESCRIPCIÓN) -->
+                <div>
+                    <label for="maquina-asociada" class="block text-sm font-medium text-gray-300">Verificación
+                        (Automático)</label>
+                    <div class="mt-1">
+                        <input type="text" id="maquina-asociada" placeholder="Se llenará al buscar..." readonly
+                            class="w-full p-2 rounded-md border-gray-700 shadow-sm bg-gray-800 text-gray-400 focus:outline-none transition-colors duration-300">
+                    </div>
+                </div>
+
+                <!-- Campo Dispositivo -->
+                <div>
+                    <label for="dispositivo" class="block text-sm font-medium text-gray-300">Dispositivo (Texto)</label>
+                    <div class="mt-1">
+                        <!-- ID para foco 2 -->
+                        <input type="text" id="dispositivo" placeholder="Ej: Impresora, CPU, Producto"
+                            class="w-full p-2 rounded-md bg-gray-800 border-gray-700 text-white placeholder-gray-500 shadow-sm focus:border-yellow-500 focus:ring focus:ring-yellow-500 focus:ring-opacity-50">
+                    </div>
+                </div>
+
+                <button id="add-item-btn"
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 ease-in-out transform hover:scale-105 shadow-md">
+                    Guardar Inventario
+                </button>
+
+            </div>
+        </div>
+
+        <!-- Sección de Inventario Actual -->
+        <div id="inventory-section"
+            class="hidden bg-gray-900 bg-opacity-80 p-4 sm:p-6 rounded-lg border border-gray-800 backdrop-blur-sm shadow-2xl transition-all duration-300">
+            <div class="flex flex-col sm:flex-row justify-between items-center mb-4 gap-3">
+                <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+                    <!-- BOTÓN VOLVER A ESCANEAR -->
+                    <button id="back-to-scan-btn"
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded border border-blue-500 font-bold transition flex items-center shadow"
+                        title="Volver al panel de escaneo">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-arrow-left mr-1">
+                            <path d="m12 19-7-7 7-7" />
+                            <path d="M19 12H5" />
+                        </svg>
+                        Seguir Escaneando
+                    </button>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white drop-shadow-md self-start sm:self-center">
+                        Inventario Actual</h2>
+                    <span
+                        class="bg-blue-600/30 text-blue-400 text-xs font-bold px-2 py-1 rounded-full border border-blue-500/30 self-center">
+                        Total: <span id="total-items-count">0</span>
+                    </span>
+
+                    <!-- NUEVO BOTÓN: BORRAR TODO (con estilo rojo de peligro) -->
+                    <button id="clear-all-btn"
+                        class="flex items-center gap-1 px-3 py-1 bg-red-100 text-red-600 rounded hover:bg-red-200 transition-colors text-sm font-bold border border-red-200"
+                        title="Borrar todo el inventario">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-trash-2">
+                            <path d="M3 6h18" />
+                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                            <line x1="10" x2="10" y1="11" y2="17" />
+                            <line x1="14" x2="14" y1="11" y2="17" />
+                        </svg>
+                        Borrar Todo
+                    </button>
+                </div>
+
+                <div class="relative w-full sm:w-auto mt-2 sm:mt-0">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-search text-gray-400">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="m21 21-4.3-4.3" />
+                        </svg>
+                    </span>
+                    <input type="search" id="search-input" placeholder="Filtrar por serial, descripción..."
+                        class="w-full sm:w-72 p-2 pl-10 rounded-md bg-gray-800 border-gray-700 text-white placeholder-gray-500 shadow-sm focus:border-yellow-500 focus:ring focus:ring-yellow-500 focus:ring-opacity-50 transition">
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-left">
+                    <thead>
+                        <tr
+                            class="bg-gray-800 bg-opacity-80 text-gray-300 uppercase text-sm leading-normal border-b border-gray-700">
+                            <th class="py-3 px-6 text-left">ESPACIO</th>
+                            <th class="py-3 px-6 text-left">MÁQUINA / SERIAL</th>
+                            <th class="py-3 px-6 text-left">DISPOSITIVO</th>
+                            <th class="py-3 px-6 text-left">INFORMACIÓN</th>
+                            <th class="py-3 px-6 text-left">ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventory-list" class="text-gray-300 text-sm font-light">
+                        <!-- Los elementos del inventario se insertarán aquí -->
+                        <tr class="border-b border-gray-700 hover:bg-gray-800">
+                            <td colspan="5" class="py-3 px-6 text-center" data-label="Mensaje">No hay artículos en el
+                                inventario.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. Modal para la gestión de Responsables -->
+    <div id="responsible-manager-modal" class="generic-modal hidden backdrop-blur-sm">
+        <div class="modal-content bg-gray-900 border border-gray-700 p-6 rounded-2xl shadow-2xl w-11/12 max-w-sm">
+            <h3 class="text-xl font-bold mb-4 text-white">Gestionar Responsables</h3>
+            <div class="space-y-4">
+                <!-- CELDA 1: Responsable 1 -->
+                <div>
+                    <label for="responsible-input-1" class="block text-sm font-medium text-gray-300 mb-1">Responsable 1
+                        (Principal)</label>
+                    <input type="text" id="responsible-input-1" placeholder="Nombre del Responsable 1"
+                        class="w-full p-2.5 rounded-lg bg-gray-800 border-gray-600 text-white placeholder-gray-500 shadow-sm focus:border-yellow-400 focus:ring focus:ring-yellow-400 focus:ring-opacity-50 transition">
+                </div>
+                <!-- CELDA 2: Responsable 2 -->
+                <div>
+                    <label for="responsible-input-2" class="block text-sm font-medium text-gray-300 mb-1">Responsable 2
+                        (Opcional)</label>
+                    <input type="text" id="responsible-input-2" placeholder="Nombre del Responsable 2"
+                        class="w-full p-2.5 rounded-lg bg-gray-800 border-gray-600 text-white placeholder-gray-500 shadow-sm focus:border-yellow-400 focus:ring focus:ring-yellow-400 focus:ring-opacity-50 transition">
+                </div>
+                <button id="save-responsibles-btn"
+                    class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors shadow-md mt-2">
+                    Guardar Responsables
+                </button>
+                <button id="close-responsibles-modal-btn"
+                    class="w-full bg-gray-700 text-white font-bold py-3 px-4 rounded-lg hover:bg-gray-600 transition-colors shadow-md mt-2">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1.5. Modal para Añadir a la Base de Datos -->
+    <div id="add-db-modal"
+        class="generic-modal hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center">
+        <div class="modal-content bg-gray-900 border border-gray-700 p-6 rounded-2xl shadow-2xl w-11/12 max-w-sm">
+            <h3 class="text-xl font-bold mb-2 text-white">Añadir a Base de Datos</h3>
+            <p class="text-sm text-gray-400 mb-4">Añade nuevos códigos para que el sistema los reconozca
+                automáticamente.</p>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1">Máquina / Serial</label>
+                    <input type="text" id="new-db-serial" placeholder="Ej: ZZG000..."
+                        class="w-full p-2.5 rounded-lg bg-gray-800 border-gray-600 text-white placeholder-gray-500 shadow-sm focus:border-orange-500 focus:ring focus:ring-orange-500 focus:ring-opacity-50 transition">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1">Dispositivo Asociado</label>
+                    <input type="text" id="new-db-device" placeholder="Ej: Z8A000..."
+                        class="w-full p-2.5 rounded-lg bg-gray-800 border-gray-600 text-white placeholder-gray-500 shadow-sm focus:border-orange-500 focus:ring focus:ring-orange-500 focus:ring-opacity-50 transition">
+                </div>
+                <button id="save-db-machine-btn"
+                    class="w-full bg-orange-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-orange-700 transition-colors shadow-md mt-2">
+                    Guardar Nuevo Registro
+                </button>
+                <button id="close-add-db-modal-btn"
+                    class="w-full bg-gray-700 text-white font-bold py-3 px-4 rounded-lg hover:bg-gray-600 transition-colors shadow-md mt-2">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Modal de Ayuda con la Nota Informativa -->
+    <div id="help-modal" class="generic-modal hidden">
+        <div class="bg-white p-6 rounded-lg shadow-xl text-center max-w-sm w-11/12">
+            <h3 class="text-xl font-bold text-gray-800 mb-3">Instrucciones de Uso</h3>
+            <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+                <p class="text-sm font-medium text-gray-700 text-left">
+                    1. Pulsa el botón del **Espacio** para seleccionar la categoría actual.<br>
+                    2. Pulsa el botón **Responsable** para indicar quién está haciendo el inventario.<br>
+                    3. Usa el **interruptor** para elegir el estado del artículo (**EN LÍNEA** o **CHEQUEAR**).<br>
+                    4. Ingresa datos y usa **Enter** para pasar al campo siguiente, y **Enter** en el último campo para
+                    guardar.
+                </p>
+            </div>
+            <button id="close-help-modal-btn"
+                class="mt-4 bg-blue-500 text-white font-bold py-2 px-4 rounded-md hover:bg-blue-600 transition-colors">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- 3. Modal para confirmación de eliminación -->
+    <div id="message-modal-container" class="generic-modal hidden">
+        <div id="message-modal-content" class="bg-white p-6 rounded-lg shadow-xl text-center w-11/12 max-w-sm">
+            <p id="message-modal-text" class="text-lg text-gray-800 mb-4"></p>
+            <!-- Contenedor para botones de confirmación (siempre visible para confirmación) -->
+            <div id="confirm-buttons" class="flex justify-center space-x-4">
+                <button id="confirm-yes-btn"
+                    class="bg-red-500 text-white font-bold py-2 px-4 rounded-md hover:bg-red-600 transition-colors">
+                    Sí, Confirmar
+                </button>
+                <button id="confirm-no-btn"
+                    class="bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-md hover:bg-gray-400 transition-colors">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Modal para Edición de Artículo -->
+    <div id="edit-item-modal" class="generic-modal hidden">
+        <div class="modal-content bg-white p-6 rounded-lg w-11/12 max-w-lg">
+            <h3 class="text-xl font-bold mb-4 text-gray-800">Editar Artículo de Inventario</h3>
+            <div class="space-y-4">
+                <input type="hidden" id="edit-item-index">
+
+                <!-- Campo de Espacio (se rellena con el actual, no se puede cambiar para mantener orden) -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Espacio</label>
+                    <input type="text" id="edit-space" readonly
+                        class="w-full p-2 rounded-md border-gray-300 shadow-sm bg-gray-100 text-gray-500">
+                </div>
+
+                <!-- Campo Máquina / Serial -->
+                <div>
+                    <label for="edit-maquina-serial" class="block text-sm font-medium text-gray-700">Máquina /
+                        Serial</label>
+                    <input type="text" id="edit-maquina-serial" placeholder="Número de serie o código de barras"
+                        class="w-full p-2 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-500 focus:ring-opacity-50">
+                </div>
+
+                <!-- Campo Dispositivo -->
+                <div>
+                    <label for="edit-dispositivo" class="block text-sm font-medium text-gray-700">Dispositivo</label>
+                    <input type="text" id="edit-dispositivo" placeholder="Ej: Impresora, CPU, Producto"
+                        class="w-full p-2 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-500 focus:ring-opacity-50">
+                </div>
+
+                <!-- Campo Información (para editar el estado) -->
+                <div>
+                    <label for="edit-info-adicional" class="block text-sm font-medium text-gray-700">Información /
+                        Estado</label>
+                    <select id="edit-info-adicional"
+                        class="w-full p-2 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-500 focus:ring-opacity-50">
+                        <option value="EN LÍNEA">EN LÍNEA</option>
+                        <option value="CHEQUEAR">CHEQUEAR</option>
+                    </select>
+                </div>
+
+                <button id="save-edited-item-btn"
+                    class="w-full bg-blue-600 text-white font-bold py-2 px-4 rounded-md hover:bg-blue-700 transition-colors">
+                    Guardar Cambios
+                </button>
+                <button id="close-edit-modal-btn"
+                    class="w-full bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-md hover:bg-gray-400 transition-colors">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Motores de Exportación en PDF (Locales) -->
+    <script src="jspdf.umd.min.js"></script>
+    <script src="jspdf.plugin.autotable.min.js"></script>
+
+    <script src="db.js"></script>
+    <script src="src/api.js"></script>
+    <script src="src/exportar.js"></script>
+    <script src="src/barcode.js"></script>
+    <script src="src/puntos.js"></script>
+    <script src="src/maquina.js"></script>
+    <script src="src/esp_maquina.js"></script>
+    <script src="src/page_maquina.js"></script>
+    <script src="src/finalizar_inventario.js"></script>
+    <script src="src/menu_movil.js"></script>
+
+</body>
+
+</html>

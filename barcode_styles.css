@@ -1,0 +1,589 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+
+/* Paleta Oscura General */
+body {
+    font-family: 'Inter', sans-serif;
+    background: url('bg.png') no-repeat center center fixed;
+    background-size: cover;
+    color: #c9d1d9; /* Texto claro */
+}
+.container-card {
+    background-color: rgba(22, 27, 34, 0.85); /* Un poco más traslúcido */
+    backdrop-filter: blur(16px); /* Más desenfoque para elegancia */
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 20px 40px -10px rgba(0, 0, 0, 0.6);
+    max-width: 480px; 
+    padding: 1.25rem;
+    margin-bottom: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ESTILO CLAVE MODIFICADO: Reducir la altura mínima para hacerlo más compacto */
+.input-box-wrapper {
+     min-height: 130px; 
+}
+
+/* --- ESTILOS PARA ANIMACIÓN DE BORDE GIRATORIO --- */
+@keyframes rotateColors {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Contenedor principal que aloja la animación (reemplaza .input-box para la animación) */
+.anim-wrapper {
+    position: relative;
+    background: #1f2937; /* Color temporal para el borde */
+    border-radius: 0.75rem; 
+    overflow: hidden; 
+    transition: transform 0.3s, box-shadow 0.3s;
+    padding: 0;
+    border: none !important; 
+    height: 100%; 
+    display: flex; /* Añadido para que los botones lo usen */
+    justify-content: center; /* Añadido para que los botones lo usen */
+    align-items: center; /* Añadido para que los botones lo usen */
+}
+
+/* Efecto Glow para MÁQUINA (Cian Neón / Indigo) */
+.machine-glow {
+    box-shadow: 0 0 5px rgba(30, 144, 255, 0.4); 
+}
+.machine-glow:hover {
+    box-shadow: 
+        0 0 15px rgba(30, 144, 255, 0.8), 
+        0 0 30px rgba(79, 70, 229, 0.6); 
+    transform: translateY(-2px);
+}
+
+/* Efecto Glow para DISPOSITIVO (Magenta Neón / Púrpura) */
+.device-glow {
+    box-shadow: 0 0 5px rgba(255, 0, 255, 0.4); 
+}
+.device-glow:hover {
+    box-shadow: 
+        0 0 15px rgba(255, 0, 255, 0.8), 
+        0 0 30px rgba(168, 85, 247, 0.6); 
+    transform: translateY(-2px);
+}
+
+/* --- ESTILOS DE GLOW PARA BOTONES --- */
+.generate-glow { box-shadow: 0 0 5px rgba(79, 70, 229, 0.5); }
+.export-glow { box-shadow: 0 0 5px rgba(16, 185, 129, 0.5); } /* Verde */
+.print-glow { box-shadow: 0 0 5px rgba(168, 85, 247, 0.5); } /* Púrpura */
+
+.generate-glow:hover {
+    box-shadow: 0 0 20px rgba(79, 70, 229, 0.8);
+    transform: translateY(-2px);
+}
+.export-glow:hover {
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.8);
+    transform: translateY(-2px);
+}
+.print-glow:hover {
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.8);
+    transform: translateY(-2px);
+}
+
+
+/* El elemento giratorio de color */
+.anim-border {
+    position: absolute;
+    width: 300%; 
+    height: 300%;
+    animation: rotateColors 3.5s linear infinite; 
+    z-index: 1; 
+}
+
+/* Degradado cónico específico para MÁQUINA / GENERAR (Azul e Índigo) */
+.anim-border.machine-border, .anim-border.generate-border {
+    background: conic-gradient(
+        #1E90FF 0deg, 
+        #4f46e5 15deg, 
+        transparent 45deg, 
+        #1E90FF 60deg,
+        #4f46e5 75deg,
+        transparent 105deg,
+        transparent 360deg 
+    );
+}
+
+/* Degradado cónico específico para DISPOSITIVO / IMPRIMIR (Magenta y Púrpura) */
+.anim-border.device-border, .anim-border.print-border {
+    background: conic-gradient(
+        #FF00FF 0deg, 
+        #a855f7 15deg, 
+        transparent 45deg, 
+        #FF00FF 60deg,
+        #a855f7 75deg,
+        transparent 105deg,
+        transparent 360deg 
+    );
+}
+
+/* Nuevo Degradado cónico específico para EXPORTAR (Verde Neón) */
+.anim-border.export-border {
+    background: conic-gradient(
+        #10b981 0deg, 
+        #059669 15deg, 
+        transparent 45deg, 
+        #10b981 60deg,
+        #059669 75deg,
+        transparent 105deg,
+        transparent 360deg 
+    );
+}
+
+
+/* Contenido que se superpone, manteniendo el fondo de la tarjeta oscura */
+.anim-content {
+    position: relative;
+    z-index: 2; 
+    background-color: #161b22; /* Fondo de tarjeta oscura */
+    padding: 1rem; 
+    border-radius: 8px; 
+    width: calc(100% - 4px); 
+    height: calc(100% - 4px); 
+    margin: 2px; 
+    
+    /* PROPIEDADES DE LAYOUT ORIGINALES */
+    display: flex; 
+    flex-direction: column;
+    justify-content: space-between; 
+}
+
+/* Estilo para el contenido del botón */
+.btn-anim-content {
+    position: relative;
+    z-index: 2; 
+    border-radius: 8px; 
+    width: calc(100% - 4px); 
+    height: calc(100% - 4px); 
+    margin: 2px; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* El color de fondo y otras propiedades del botón se definen en .btn-base */
+}
+
+/* Estilos generales de las secciones de código de barras */
+.barcode-section {
+    min-height: 150px;
+    border-radius: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+    transition: all 0.3s ease;
+}
+
+/* Estilos de botones base (quitamos el fondo, ya que lo pondrá el contenido animado) */
+.btn-base {
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    font-weight: 700;
+    transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    border: none;
+    color: #161b22; /* Texto oscuro en botones */
+    
+    /* Clave: El botón real tiene el fondo del color temático */
+    background-color: transparent !important; /* El fondo se moverá al .btn-anim-content */
+    width: 100%; /* Asegura que llene el contenedor animado */
+    height: 100%; /* Asegura que llene el contenedor animado */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-shadow: 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+/* Estilos de los contenedores de contenido del botón */
+.btn-content-primary {
+    background-color: #818cf8; 
+    box-shadow: 0 4px #4f46e5;
+}
+.btn-content-primary:hover {
+    background-color: #6366f1;
+    transform: translateY(1px);
+    box-shadow: 0 3px #4f46e5;
+}
+
+/* Botón de Descarga (Verde neón) */
+.btn-content-export {
+    background-color: #10b981; 
+    box-shadow: 0 4px #059669;
+}
+.btn-content-export:hover {
+    background-color: #059669;
+    transform: translateY(1px);
+    box-shadow: 0 3px #059669;
+}
+
+/* Botón de Impresión (Púrpura neón) */
+.btn-content-print {
+    background-color: #a855f7; 
+    box-shadow: 0 4px #8b5cf6;
+}
+.btn-content-print:hover {
+    background-color: #8b5cf6;
+    transform: translateY(1px);
+    box-shadow: 0 3px #8b5cf6;
+}
+
+
+/* Estilo para los campos de entrada */
+input[type="text"] {
+    background-color: #0d1117; 
+    color: #c9d1d9; 
+    border: 1px solid #30363d; 
+}
+input[type="text"]:focus {
+    background-color: #161b22;
+}
+
+/* Contenedor de la lista de códigos */
+#generated-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem; /* Reducido de 2.5rem */
+}
+
+/* Estilo de cada fila generada - GLASSMORPHISM ELEGANTE */
+.generated-row-wrapper {
+    padding: 1.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    background: linear-gradient(135deg, rgba(22, 27, 34, 0.5), rgba(31, 41, 55, 0.3));
+    backdrop-filter: blur(8px);
+    position: relative;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+}
+
+.generated-row-wrapper:hover {
+    transform: translateY(-4px) scale(1.01);
+    border-color: rgba(99, 102, 241, 0.4); /* Glow índigo sutil */
+    box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.5), 0 0 15px rgba(99, 102, 241, 0.2);
+    background: linear-gradient(135deg, rgba(22, 27, 34, 0.7), rgba(31, 41, 55, 0.5));
+}
+
+/* Contenedor interno para los códigos (Grid) */
+.generated-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    align-items: center;
+}
+
+/* Estilos para los títulos "MAQUINA" y "DISPOSITIVO" */
+.barcode-titles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    text-align: center;
+}
+
+.title-badge {
+    font-weight: 800;
+    color: #ffffff;
+    padding: 0.35rem 0.75rem;
+    border-radius: 9999px; /* Pill style */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: rgba(33, 38, 45, 0.8);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Colores específicos para badges */
+.barcode-titles span:first-child { 
+    border-left: 3px solid #6366f1; 
+    background: linear-gradient(to right, rgba(99, 102, 241, 0.1), transparent);
+}
+.barcode-titles span:last-child { 
+    border-left: 3px solid #a855f7; 
+    background: linear-gradient(to right, rgba(168, 85, 247, 0.1), transparent);
+}
+
+/* Estilo del botón de eliminar - SLEEK & MINIMAL */
+.delete-btn {
+    position: absolute;
+    top: 0.5rem; 
+    right: 0.5rem;
+    background: rgba(248, 113, 113, 0.1); 
+    color: #f87171;
+    border: 1px solid rgba(248, 113, 113, 0.3); 
+    border-radius: 0.5rem;
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 20;
+    transition: all 0.2s ease;
+    opacity: 0.6;
+}
+.delete-btn:hover {
+    background: #f87171;
+    color: white;
+    opacity: 1;
+    transform: rotate(90deg);
+    box-shadow: 0 0 10px rgba(248, 113, 113, 0.5);
+}
+
+/* HR Separador en modo oscuro */
+hr {
+    border-color: #30363d;
+}
+
+/* Mensajes de error en modo oscuro */
+#error-message {
+    background-color: #4a0404; 
+    color: #f87171; 
+    border-color: #7f1d1d;
+}
+.success-message {
+    background-color: #065f46; 
+    color: #d1fae5; 
+    border-color: #34d399;
+}
+
+
+/* --- MEDIA QUERY PARA IMPRESIÓN (Debe ser CLARO para imprimir) --- */
+.print-only {
+    display: none;
+}
+
+@media print {
+    /* 1. RESETEO TOTAL DE LA HOJA */
+    html, body {
+        background: white !important;
+        color: black !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 100% !important;
+        overflow: visible !important;
+        display: block !important;
+    }
+
+    /* 2. OCULTAR ABSOLUTAMENTE TODO LO DEMÁS */
+    body > *:not(#print-area-wrapper) {
+        display: none !important;
+    }
+
+    /* 3. CONTENEDOR DE IMPRESIÓN (EL MOTOR DE LA HOJA) */
+    #print-area-wrapper {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important; /* 4 COLUMNAS EXACTAS */
+        gap: 1mm !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 5mm !important; /* Margen para la impresora */
+        background: white !important;
+        visibility: visible !important;
+        overflow: visible !important;
+    }
+
+    /* 4. TICKET INDIVIDUAL (Contiene Par de códigos) */
+    .generated-row-wrapper {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        width: 100% !important;
+        /* AJUSTE PARA 5 FILAS (29.7cm / 5 = ~5.9cm. Usamos 5.6cm para seguridad) */
+        height: 5.6cm !important; 
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+        border: none !important;
+        page-break-inside: avoid !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    .generated-row {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    /* 5. CADA CÓDIGO (ESTILO COLMENAREZ HORIZONTAL) */
+    .barcode-section {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 5px !important;
+        
+        width: 100% !important;
+        height: 2.7cm !important; /* Mitad del wrapper aprox */
+        border: 2.5px solid black !important; /* Borde más grueso para nitidez */
+        border-radius: 6px !important;
+        padding: 3px !important;
+        margin-bottom: 1mm !important;
+        background: white !important;
+    }
+
+    .barcode-section:last-child {
+        margin-bottom: 0 !important;
+    }
+
+    /* NÚMERO (Nº X) */
+    .barcode-section span.absolute {
+        display: block !important;
+        position: static !important;
+        visibility: visible !important;
+        font-size: 16pt !important; /* GRANDE PARA LEER BIEN */
+        font-weight: 900 !important;
+        color: black !important;
+        margin-right: 3px !important;
+        line-height: 1 !important;
+    }
+
+    /* EL CÓDIGO BARRAS */
+    .barcode-svg {
+        display: block !important;
+        width: 110px !important;
+        height: auto !important;
+        max-height: 50px !important;
+        margin: 0 !important;
+        visibility: visible !important;
+    }
+
+    @page {
+        size: A4;
+        margin: 0;
+    }
+}
+
+/* Animación para nuevos tickets */
+.fade-in {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+}
+
+#loading-message {
+    display: none !important;
+}
+
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(99, 102, 241, 0.3);
+    border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(99, 102, 241, 0.6);
+}
+
+/* Título con resplandor elegante */
+#list-title {
+    background: linear-gradient(90deg, #fff, #a5b4fc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
+}
+
+/* ============================================================ */
+/* ✨ EFECTOS DE LUZ DE COLORES EN LOS BORDES DE LOS BOTONES   */
+/* ============================================================ */
+
+@keyframes bc-glowBlue {
+    0%, 100% { box-shadow: 0 0 6px 2px rgba(59, 130, 246, 0.8), 0 0 18px 5px rgba(59, 130, 246, 0.3); }
+    50%       { box-shadow: 0 0 16px 5px rgba(96, 165, 250, 1), 0 0 32px 10px rgba(59, 130, 246, 0.5); }
+}
+@keyframes bc-glowGreen {
+    0%, 100% { box-shadow: 0 0 6px 2px rgba(16, 185, 129, 0.8), 0 0 18px 5px rgba(16, 185, 129, 0.3); }
+    50%       { box-shadow: 0 0 16px 5px rgba(52, 211, 153, 1),  0 0 32px 10px rgba(16, 185, 129, 0.5); }
+}
+@keyframes bc-glowPurple {
+    0%, 100% { box-shadow: 0 0 6px 2px rgba(168, 85, 247, 0.8), 0 0 18px 5px rgba(168, 85, 247, 0.3); }
+    50%       { box-shadow: 0 0 16px 5px rgba(192, 132, 252, 1),  0 0 32px 10px rgba(168, 85, 247, 0.5); }
+}
+@keyframes bc-glowGray {
+    0%, 100% { box-shadow: 0 0 5px 2px rgba(107, 114, 128, 0.6), 0 0 12px 3px rgba(75, 85, 99, 0.3); }
+    50%       { box-shadow: 0 0 10px 3px rgba(156, 163, 175, 0.9), 0 0 22px 6px rgba(107, 114, 128, 0.5); }
+}
+@keyframes bc-glowYellow {
+    0%, 100% { box-shadow: 0 0 6px 2px rgba(234, 179, 8, 0.8), 0 0 16px 4px rgba(161, 98, 7, 0.3); }
+    50%       { box-shadow: 0 0 14px 4px rgba(250, 204, 21, 1),   0 0 28px 8px rgba(234, 179, 8, 0.6); }
+}
+@keyframes bc-glowRed {
+    0%, 100% { box-shadow: 0 0 6px 2px rgba(239, 68, 68, 0.8), 0 0 16px 4px rgba(220, 38, 38, 0.3); }
+    50%       { box-shadow: 0 0 14px 4px rgba(248, 113, 113, 1),  0 0 28px 8px rgba(239, 68, 68, 0.5); }
+}
+
+/* Botón "GENERAR CÓDIGO" en el form — glow azul vibrante */
+.w-full.bg-blue-600 {
+    animation: bc-glowBlue 2s ease-in-out infinite;
+    border: 2px solid rgba(59, 130, 246, 0.5);
+    transition: transform 0.15s, filter 0.15s;
+}
+.w-full.bg-blue-600:hover {
+    filter: brightness(1.15);
+    transform: translateY(-2px) scale(1.01);
+}
+
+/* Botones del modal de Registro (header) */
+#modal-select-all-btn {
+    animation: bc-glowBlue 2.2s ease-in-out infinite;
+    border-color: rgba(59, 130, 246, 0.5) !important;
+    transition: transform 0.15s;
+}
+#modal-select-all-btn:hover { transform: translateY(-2px) scale(1.02); }
+
+/* Botón PDF dentro del modal — glow verde */
+.bg-green-600.flex.items-center.justify-center {
+    animation: bc-glowGreen 2s ease-in-out infinite;
+    border: 2px solid rgba(22, 163, 74, 0.5);
+    transition: transform 0.15s;
+}
+.bg-green-600.flex.items-center.justify-center:hover { transform: translateY(-2px) scale(1.02); }
+
+/* Botón "Borrar Todo" (modal) — glow rojo */
+.bg-red-900\/40 {
+    animation: bc-glowRed 2.5s ease-in-out infinite;
+    border-color: rgba(239, 68, 68, 0.5) !important;
+    transition: transform 0.15s;
+}
+.bg-red-900\/40:hover { transform: translateY(-2px) scale(1.02); }
+
+/* Botón de guardar (amarillo, en navbar) */
+#save-btn {
+    animation: bc-glowYellow 2s ease-in-out infinite;
+    border: 2px solid rgba(234, 179, 8, 0.5);
+    transition: transform 0.15s;
+}
+#save-btn:hover { transform: translateY(-2px) scale(1.02); }
+
+/* Botón de exportar PDF (navbar) */
+#export-btn {
+    animation: bc-glowGreen 2s ease-in-out infinite;
+    border: 2px solid rgba(22, 163, 74, 0.5);
+    transition: transform 0.15s;
+}
+#export-btn:hover { transform: translateY(-2px) scale(1.02); }
+
+/* Botón de eliminar ticket — glow rojo pulsante */
+.delete-btn {
+    animation: bc-glowRed 2.5s ease-in-out infinite;
+}
+.delete-btn:hover {
+    animation: none;
+    background: #f87171;
+    color: white;
+    opacity: 1;
+    transform: rotate(90deg);
+    box-shadow: 0 0 14px rgba(248, 113, 113, 0.8);
+}

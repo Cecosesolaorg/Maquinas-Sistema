@@ -1,0 +1,306 @@
+body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .container-card {
+            background-color: transparent;
+            padding: 1rem; /* Reducido para móvil */
+            border-radius: 0.75rem;
+            box-shadow: none;
+            max-width: 48rem;
+            width: 98%; /* Más ancho para aprovechar el espacio */
+            margin: 0.5rem auto 2rem auto; 
+        }
+        .input-group {
+            display: flex;
+            align-items: center;
+        }
+        /* Estilos de tabla ajustados para móviles */
+        #inventory-list tr {
+            display: block; /* Cada fila como un bloque */
+            margin-bottom: 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+        }
+        #inventory-list td {
+            display: block;
+            width: 100%;
+            text-align: right !important;
+            padding: 0.25rem 0.5rem;
+            border-bottom: 1px dashed #f3f4f6; /* Separador ligero */
+        }
+        #inventory-list td::before {
+            content: attr(data-label);
+            float: left;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #4b5563;
+        }
+        /* Ocultar encabezados de tabla en móvil */
+        .min-w-full thead {
+            display: none;
+        }
+        /* Mostrar encabezados de tabla en desktop */
+        @media (min-width: 640px) {
+            #inventory-list tr {
+                display: table-row;
+                border: none;
+                margin-bottom: 0;
+            }
+            #inventory-list td {
+                display: table-cell;
+                text-align: left !important;
+                border-bottom: 1px solid #e5e7eb;
+                padding: 0.75rem 1.5rem;
+            }
+            #inventory-list td::before {
+                content: none;
+            }
+            .min-w-full thead {
+                display: table-header-group;
+            }
+        }
+
+        .header-container {
+            position: relative;
+            padding: 1rem 0.5rem 1rem 0.5rem; /* Ajuste de padding */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .metadata-buttons {
+            display: flex;
+            flex-direction: column; /* Apilados en móvil */
+            width: 100%;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+        @media (min-width: 640px) {
+            .metadata-buttons {
+                flex-direction: row; /* En fila en desktop */
+                width: auto;
+                justify-content: center;
+            }
+        }
+
+        /* Ajuste de los botones de metadatos */
+        #header-space-btn {
+            width: 100%; /* Ocupan todo el ancho en móvil */
+            justify-content: center; /* Centrar el contenido */
+            padding: 0.75rem;
+            font-size: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            #header-space-btn {
+                width: auto; /* Ancho automático en desktop */
+                padding: 0.75rem;
+                font-size: 1rem;
+            }
+        }
+
+        
+        /* Modal genérico para móvil */
+        .generic-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        .generic-modal .modal-content {
+            width: 90%;
+            max-width: 400px;
+        }
+
+        #message-modal-text {
+            white-space: pre-wrap; /* Asegura que los saltos de línea (\n) se muestren */
+        }
+
+        /* Contenedor para Notificaciones (sustituye el modal de mensajes simples) */
+        #notification-container {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            z-index: 1010;
+            display: flex;
+            flex-direction: column-reverse; /* Las nuevas aparecen abajo */
+            gap: 0.5rem;
+            max-width: 90%;
+            align-items: flex-end;
+        }
+        .notification-item {
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            color: white;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+        }
+        .notification-item.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Estilos para el Switch/Toggle de Estado */
+        .status-toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            user-select: none;
+        }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #4CAF50; /* Verde para EN LÍNEA (izq) */
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #f44336; /* Rojo/Naranja para CHEQUEAR (der) */
+        }
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        /* Estilo para la barra de búsqueda activa */
+        #search-input.filtering {
+            background-color: #eff6ff; /* bg-blue-50 */
+            border-color: #93c5fd; /* border-blue-300 */
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); /* Anillo de foco sutil */
+        }
+
+        /* ============================================================ */
+        /* ✨ EFECTOS DE LUZ DE COLORES EN LOS BORDES DE LOS BOTONES   */
+        /* ============================================================ */
+
+        @keyframes maq-glowBlue {
+            0%, 100% { box-shadow: 0 0 6px 2px rgba(99, 102, 241, 0.7), 0 0 16px 4px rgba(59, 130, 246, 0.3); }
+            50%       { box-shadow: 0 0 14px 4px rgba(129, 140, 248, 1),   0 0 28px 8px rgba(99, 102, 241, 0.5); }
+        }
+        @keyframes maq-glowRed {
+            0%, 100% { box-shadow: 0 0 6px 2px rgba(239, 68, 68, 0.7), 0 0 16px 4px rgba(220, 38, 38, 0.3); }
+            50%       { box-shadow: 0 0 14px 4px rgba(248, 113, 113, 1),   0 0 28px 8px rgba(239, 68, 68, 0.5); }
+        }
+        @keyframes maq-glowGray {
+            0%, 100% { box-shadow: 0 0 5px 2px rgba(107, 114, 128, 0.5), 0 0 12px 3px rgba(75, 85, 99, 0.25); }
+            50%       { box-shadow: 0 0 10px 3px rgba(156, 163, 175, 0.8), 0 0 22px 5px rgba(107, 114, 128, 0.4); }
+        }
+        @keyframes maq-glowOrange {
+            0%, 100% { box-shadow: 0 0 6px 2px rgba(249, 115, 22, 0.7), 0 0 16px 4px rgba(234, 88, 12, 0.3); }
+            50%       { box-shadow: 0 0 14px 4px rgba(251, 146, 60, 1),   0 0 28px 8px rgba(249, 115, 22, 0.5); }
+        }
+
+        /* Botón "Guardar Inventario" — glow índigo */
+        #add-item-btn {
+            animation: maq-glowBlue 2s ease-in-out infinite;
+            border: 2px solid rgba(99, 102, 241, 0.5);
+            transition: transform 0.15s, filter 0.15s;
+        }
+        #add-item-btn:hover {
+            filter: brightness(1.12);
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        /* Botón "Guardar Cambios" en modal edición — glow azul */
+        #save-edited-item-btn {
+            animation: maq-glowBlue 2s ease-in-out infinite;
+            border: 2px solid rgba(59, 130, 246, 0.5);
+            transition: transform 0.15s, filter 0.15s;
+        }
+        #save-edited-item-btn:hover {
+            filter: brightness(1.12);
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        /* Botón "Cancelar" (edit modal) — glow gris */
+        #close-edit-modal-btn {
+            animation: maq-glowGray 2.5s ease-in-out infinite;
+            border: 2px solid rgba(107, 114, 128, 0.5);
+            transition: transform 0.15s;
+        }
+        #close-edit-modal-btn:hover { transform: translateY(-2px) scale(1.02); }
+
+        /* Botón "Sí, Confirmar" — glow rojo */
+        #confirm-yes-btn {
+            animation: maq-glowRed 2s ease-in-out infinite;
+            border: 2px solid rgba(239, 68, 68, 0.5);
+            transition: transform 0.15s;
+        }
+        #confirm-yes-btn:hover { transform: translateY(-2px) scale(1.02); }
+
+        /* Botón "Cancelar" confirmación — glow gris */
+        #confirm-no-btn {
+            animation: maq-glowGray 2.5s ease-in-out infinite;
+            border: 2px solid rgba(107, 114, 128, 0.5);
+            transition: transform 0.15s;
+        }
+        #confirm-no-btn:hover { transform: translateY(-2px) scale(1.02); }
+
+        /* Botón "Guardar Nuevo Registro" (añadir BD) — glow naranja */
+        #save-db-machine-btn {
+            animation: maq-glowOrange 2s ease-in-out infinite;
+            border: 2px solid rgba(249, 115, 22, 0.5);
+            transition: transform 0.15s;
+        }
+        #save-db-machine-btn:hover { transform: translateY(-2px) scale(1.02); }
+
+        /* Botón "Cancelar" (cerrar modal añadir BD) — glow gris */
+        #close-add-db-modal-btn {
+            animation: maq-glowGray 2.5s ease-in-out infinite;
+            border: 2px solid rgba(107, 114, 128, 0.5);
+            transition: transform 0.15s;
+        }
+        #close-add-db-modal-btn:hover { transform: translateY(-2px) scale(1.02); }
+
+        /* Botón "Guardar Responsables" — glow azul */
+        #save-responsibles-btn {
+            animation: maq-glowBlue 2s ease-in-out infinite;
+            border: 2px solid rgba(59, 130, 246, 0.5);
+            transition: transform 0.15s;
+        }
+        #save-responsibles-btn:hover { transform: translateY(-2px) scale(1.02); }
+
+        /* Botón "Cerrar" (modal responsables) — glow gris */
+        #close-responsibles-modal-btn {
+            animation: maq-glowGray 2.5s ease-in-out infinite;
+            border: 2px solid rgba(107, 114, 128, 0.5);
+            transition: transform 0.15s;
+        }
+        #close-responsibles-modal-btn:hover { transform: translateY(-2px) scale(1.02); }

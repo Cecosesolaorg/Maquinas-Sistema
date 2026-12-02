@@ -1,0 +1,13 @@
+{
+  "name": "android-cmd-server",
+  "version": "1.0.0",
+  "description": "Servidor local para Android Termux que protege los datos de Inventario de Máquinas y Puntos LAN en archivos JSON permanentes",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2"
+  }
+}
